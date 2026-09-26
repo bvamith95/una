@@ -22,7 +22,7 @@ Four workstreams run in parallel, mapped directly onto the architecture's contai
 
 Both resolved 2026-09-24 (see `docs/decisions.md`):
 
-1. **Product name.** Resolved: **Una**, tagline "una for uni" for now.
+1. **Product name.** Resolved: **Una**, no tagline for now.
 2. **Interim behavior for an unmatched bucket signature.** Resolved: serve the nearest existing published guide (same `program_level`, matched on bucket dimensions weighted by which ones gate whole steps vs. just wording), tagged with a visible approximate-match banner. Algorithm spec in `architecture.md`, "Decisions resolved 2026-09-24" item 5.
 
 ## Week 1 — Foundations
@@ -55,7 +55,7 @@ Both resolved 2026-09-24 (see `docs/decisions.md`):
 - [ ] Confirm store can be a flat/static JSON-per-signature structure behind a CDN at this scale (`architecture.md` §8) — no need for a database server
 
 ### Product ops
-- [x] **Decide product name** — resolved: Una, "una for uni"
+- [x] **Decide product name** — resolved: Una
 - [x] **Decide interim unmatched-signature behavior** — resolved: nearest-match + approximate-match banner (see `architecture.md`)
 - [x] Sign off the week 1 pilot bucket review
 - [ ] Start sourcing the reminder-email sending domain + unsubscribe mechanism (parallel track, due end of week 3)

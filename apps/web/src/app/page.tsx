@@ -20,18 +20,13 @@ export default function Landing() {
     <div className="min-h-screen bg-white dark:bg-black">
       <main className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-12 sm:px-8">
         <header className="flex flex-col gap-4">
-          <div className="flex items-center gap-2">
-            <Image
-              src="/logo/una-wordmark.webp"
-              alt="Una"
-              width={100}
-              height={31}
-              priority
-            />
-            <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-              una for uni
-            </span>
-          </div>
+          <Image
+            src="/logo/una-wordmark.webp"
+            alt="Una"
+            width={100}
+            height={31}
+            priority
+          />
           <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
             Everything you need to do before and after you land, in one place.
           </h1>
