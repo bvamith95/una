@@ -207,6 +207,10 @@ function countBy(items, keyFn) {
   console.log(`  Reminder opt-in rate: ${reminderOptInRate}  [${reminderOptins.length} opt-ins / ${guideGenerated.length} guides generated]`);
   console.log(`  Return visits: ${byName("return_visit").length}`);
   console.log(`  Share initiated: ${byName("share_initiated").length}`);
+  const calendarExports = byName("calendar_export");
+  console.log(
+    `  Calendar exports: ${calendarExports.length} (${uniqueSessions(calendarExports).size} sessions) -- compare against email opt-ins above`
+  );
   console.log(`  Avg steps resolved (done/not_applicable) per session that touched a checkbox: ${avgResolvedPerSession} [n=${resolvedCounts.length} sessions]`);
 
   console.log("\n  Per-step thumbs (up/down):");

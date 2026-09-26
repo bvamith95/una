@@ -14,6 +14,9 @@ export const EVENT_NAMES = [
   "reminder_opt_in",
   "share_initiated",
   "return_visit",
+  // Not in the PRD's table: added with the "Add to my calendar" export
+  // (docs/decisions.md item 22) to see whether calendars beat email.
+  "calendar_export",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];

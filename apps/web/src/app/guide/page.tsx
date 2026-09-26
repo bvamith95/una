@@ -24,6 +24,7 @@ import { computeProfileHash, getSessionId, track } from "@/lib/analytics";
 import { loadProfile, saveProfile } from "@/lib/profile";
 import { recordVisit } from "@/lib/visits";
 import { hasOptedIn, markOptedIn } from "@/lib/reminders";
+import { buildIcs, downloadIcs } from "@/lib/calendar";
 
 // Beyond this many days after arrival, the guide is past its stated
 // coverage window (docs/prd.md: "roughly six weeks after arrival").
@@ -909,6 +910,106 @@ function NextUpCard({
   );
 }
 
+interface DatedStep {
+  step: Step;
+  date: Date;
+}
+
+// Event descriptions deliberately carry no step prose: the calendar can't
+// show citations, and CLAUDE.md's rule is that no generated claim ships
+// without one. Each event links to the official page and back to the
+// checklist, where the cited details live.
+function CalendarExport({
+  items,
+  guideKey,
+  isEstimated,
+}: {
+  items: DatedStep[];
+  guideKey: string;
+  isEstimated: boolean;
+}) {
+  const [exportedCount, setExportedCount] = useState<number | null>(null);
+
+  function exportCalendar() {
+    const checklistUrl = window.location.href;
+    const events = items.map(({ step, date }) => ({
+      uid: `${guideKey}-${step.id}@una`,
+      date,
+      title: step.title,
+      description: [
+        step.where.url ? `Where to do it: ${step.where.label} — ${step.where.url}` : null,
+        isEstimated ? "Date estimated from the arrival date you guessed." : null,
+        `Details and sources in your Una checklist: ${checklistUrl}`,
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
+      url: step.where.url || null,
+    }));
+    downloadIcs("una-checklist.ics", buildIcs(events, new Date()));
+    setExportedCount(events.length);
+    track("calendar_export", { count: events.length });
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <button
+          type="button"
+          onClick={exportCalendar}
+          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-brand-foreground"
+        >
+          Add to my calendar
+        </button>
+        <span className="text-xs text-zinc-600 dark:text-zinc-400">
+          {items.length} upcoming date{items.length === 1 ? "" : "s"} · Google, Apple or Outlook
+        </span>
+      </div>
+      {exportedCount !== null && (
+        <p role="status" className="text-xs text-zinc-600 dark:text-zinc-400">
+          Downloaded a calendar file with {exportedCount} date{exportedCount === 1 ? "" : "s"} — open it to add them.
+          If your dates change, download it again and the same events will update.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function RemindersCard({
+  calendarItems,
+  guide,
+  arrivalDate,
+  isEstimated,
+  profileKey,
+}: {
+  calendarItems: DatedStep[];
+  guide: Guide;
+  arrivalDate: Date;
+  isEstimated: boolean;
+  profileKey: string;
+}) {
+  return (
+    <section
+      aria-labelledby="reminders-heading"
+      className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900"
+    >
+      <h2 id="reminders-heading" className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+        Never miss a deadline
+      </h2>
+      {calendarItems.length > 0 && (
+        <>
+          <CalendarExport
+            items={calendarItems}
+            guideKey={cacheKey(guide.bucket_signature, guide.program_level)}
+            isEstimated={isEstimated}
+          />
+          <hr className="border-zinc-200 dark:border-zinc-800" />
+        </>
+      )}
+      <ReminderOptIn guide={guide} arrivalDate={arrivalDate} profileKey={profileKey} />
+    </section>
+  );
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // SAA-45: opt-in capture only -- actual sending is a separate, still-gated
@@ -923,9 +1024,9 @@ function ReminderOptIn({ guide, arrivalDate, profileKey }: { guide: Guide; arriv
 
   if (optedIn) {
     return (
-      <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">
         You&apos;re signed up for email reminders before upcoming deadlines.
-      </div>
+      </p>
     );
   }
 
@@ -958,10 +1059,7 @@ function ReminderOptIn({ guide, arrivalDate, profileKey }: { guide: Guide; arriv
   }
 
   return (
-    <form
-      onSubmit={submit}
-      className="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900"
-    >
+    <form onSubmit={submit} className="flex flex-col gap-2">
       <label htmlFor="reminder-email" className="text-sm font-medium text-zinc-800 dark:text-zinc-100">
         Want an email reminder before each deadline?
       </label>
@@ -1060,6 +1158,13 @@ function Timeline({
       .sort((a, b) => a.date.getTime() - b.date.getTime() || a.step.offset_days - b.step.offset_days)[0]?.step ??
     null;
 
+  // Calendar export: only what's still ahead -- past dates would just be
+  // clutter, and a step that's done or doesn't apply needs no reminder.
+  const calendarItems: DatedStep[] = guide.steps
+    .map((s) => ({ step: s, date: resolveStepDate(arrivalDate, s) }))
+    .filter(({ step, date }) => daysBetween(today, date) >= 0 && !isResolvedStatus(step.id))
+    .sort((a, b) => a.date.getTime() - b.date.getTime());
+
   const [openPhases, setOpenPhases] = useState<Set<string>>(() => new Set(currentKey ? [currentKey] : []));
 
   function togglePhase(phaseKey: string) {
@@ -1151,7 +1256,15 @@ function Timeline({
         {/* Not worth offering reminders once the guide is past its own
             coverage window -- there's nothing upcoming left to remind
             anyone about. */}
-        {!isWellPastWindow && <ReminderOptIn guide={guide} arrivalDate={arrivalDate} profileKey={profileKey} />}
+        {!isWellPastWindow && (
+          <RemindersCard
+            calendarItems={calendarItems}
+            guide={guide}
+            arrivalDate={arrivalDate}
+            isEstimated={isEstimated}
+            profileKey={profileKey}
+          />
+        )}
         <div className="flex flex-col gap-3">
           {groups.map((group, i) => (
             <PhaseAccordion
