@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, Suspense, useEffect, useState } from "react";
+import { FormEvent, ReactNode, Suspense, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -915,6 +915,59 @@ interface DatedStep {
   date: Date;
 }
 
+// Brand-coloured focus ring: the browser default can disappear against the
+// reminders card's dark background.
+const CTA_FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
+function CalendarIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-5 w-5">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path strokeLinecap="round" d="M3 10h18M8 3v4M16 3v4" />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-5 w-5">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
+    </svg>
+  );
+}
+
+// One of the two equal-weight options in the reminders card.
+function CtaTile({
+  icon,
+  title,
+  description,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-4 rounded-xl border border-zinc-700 bg-zinc-800 p-4">
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground"
+        >
+          {icon}
+        </span>
+        <div>
+          <h3 className="text-base font-semibold text-white">{title}</h3>
+          <p className="mt-1 text-sm text-zinc-300">{description}</p>
+        </div>
+      </div>
+      <div className="mt-auto">{children}</div>
+    </div>
+  );
+}
+
 // Event descriptions deliberately carry no step prose: the calendar can't
 // show citations, and CLAUDE.md's rule is that no generated claim ships
 // without one. Each event links to the official page and back to the
@@ -950,30 +1003,45 @@ function CalendarExport({
     track("calendar_export", { count: events.length });
   }
 
+  const count = items.length;
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <button
-          type="button"
-          onClick={exportCalendar}
-          className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-brand-foreground"
-        >
-          Add to my calendar
-        </button>
-        <span className="text-xs text-zinc-600 dark:text-zinc-400">
-          {items.length} upcoming date{items.length === 1 ? "" : "s"} · Google, Apple or Outlook
-        </span>
-      </div>
-      {exportedCount !== null && (
-        <p role="status" className="text-xs text-zinc-600 dark:text-zinc-400">
-          Downloaded a calendar file with {exportedCount} date{exportedCount === 1 ? "" : "s"} — open it to add them.
-          If your dates change, download it again and the same events will update.
+    <CtaTile
+      icon={<CalendarIcon />}
+      title="Add to your calendar"
+      description={
+        count > 0
+          ? `${count} upcoming date${count === 1 ? "" : "s"}, each with a reminder a week and a day before. Works with Google, Apple and Outlook.`
+          : "Reminders a week and a day before each step, in the calendar you already use."
+      }
+    >
+      {count > 0 ? (
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={exportCalendar}
+            className={`w-full rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground hover:bg-brand-hover ${CTA_FOCUS}`}
+          >
+            Add to my calendar
+          </button>
+          {exportedCount !== null && (
+            <p role="status" className="text-xs text-zinc-300">
+              Downloaded a calendar file with {exportedCount} date{exportedCount === 1 ? "" : "s"} — open it to add
+              them. If your dates change, download it again and the same events will update.
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="text-sm text-zinc-300">
+          Nothing coming up to add — every remaining step is done or doesn&apos;t apply.
         </p>
       )}
-    </div>
+    </CtaTile>
   );
 }
 
+// Placed after every phase, as the closing call to action once the student
+// has seen the whole checklist; inverted (dark) so it reads as the page's
+// one strong ask rather than another content card.
 function RemindersCard({
   calendarItems,
   guide,
@@ -988,24 +1056,26 @@ function RemindersCard({
   profileKey: string;
 }) {
   return (
-    <section
-      aria-labelledby="reminders-heading"
-      className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900"
-    >
-      <h2 id="reminders-heading" className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+    <section aria-labelledby="reminders-heading" className="rounded-2xl bg-zinc-900 p-5 text-white shadow-lg sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand">Stay on track</p>
+      <h2 id="reminders-heading" className="mt-1 text-xl font-semibold">
         Never miss a deadline
       </h2>
-      {calendarItems.length > 0 && (
-        <>
-          <CalendarExport
-            items={calendarItems}
-            guideKey={cacheKey(guide.bucket_signature, guide.program_level)}
-            isEstimated={isEstimated}
-          />
-          <hr className="border-zinc-200 dark:border-zinc-800" />
-        </>
-      )}
-      <ReminderOptIn guide={guide} arrivalDate={arrivalDate} profileKey={profileKey} />
+      <p className="mt-1 text-sm text-zinc-300">Pick one or both ways to get a nudge before each step is due.</p>
+      <div className="mt-5 grid gap-3 md:grid-cols-2">
+        <CalendarExport
+          items={calendarItems}
+          guideKey={cacheKey(guide.bucket_signature, guide.program_level)}
+          isEstimated={isEstimated}
+        />
+        <CtaTile
+          icon={<MailIcon />}
+          title="Get email reminders"
+          description="A heads-up in your inbox before each deadline. Just your email — no account needed."
+        >
+          <ReminderOptIn guide={guide} arrivalDate={arrivalDate} profileKey={profileKey} />
+        </CtaTile>
+      </div>
     </section>
   );
 }
@@ -1024,7 +1094,8 @@ function ReminderOptIn({ guide, arrivalDate, profileKey }: { guide: Guide; arriv
 
   if (optedIn) {
     return (
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-sm font-medium text-white">
+        <span aria-hidden className="text-brand">✓ </span>
         You&apos;re signed up for email reminders before upcoming deadlines.
       </p>
     );
@@ -1060,10 +1131,10 @@ function ReminderOptIn({ guide, arrivalDate, profileKey }: { guide: Guide; arriv
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-2">
-      <label htmlFor="reminder-email" className="text-sm font-medium text-zinc-800 dark:text-zinc-100">
-        Want an email reminder before each deadline?
+      <label htmlFor="reminder-email" className="sr-only">
+        Email address
       </label>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-2">
         <input
           id="reminder-email"
           type="email"
@@ -1074,20 +1145,18 @@ function ReminderOptIn({ guide, arrivalDate, profileKey }: { guide: Guide; arriv
             if (status === "error") setStatus("idle");
           }}
           placeholder="you@example.com"
-          className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-800 placeholder:text-zinc-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-400"
+          className={`w-full rounded-lg border border-zinc-600 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-600 ${CTA_FOCUS}`}
         />
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="shrink-0 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-brand-foreground disabled:opacity-50"
+          className={`w-full rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground hover:bg-brand-hover disabled:opacity-50 ${CTA_FOCUS}`}
         >
           {status === "submitting" ? "Signing up…" : "Notify me"}
         </button>
       </div>
       {status === "error" && (
-        <p className="text-xs text-red-600 dark:text-red-400">
-          Something went wrong — check your email address and try again.
-        </p>
+        <p className="text-xs text-red-400">Something went wrong — check your email address and try again.</p>
       )}
     </form>
   );
@@ -1253,18 +1322,6 @@ function Timeline({
             </div>
           )
         )}
-        {/* Not worth offering reminders once the guide is past its own
-            coverage window -- there's nothing upcoming left to remind
-            anyone about. */}
-        {!isWellPastWindow && (
-          <RemindersCard
-            calendarItems={calendarItems}
-            guide={guide}
-            arrivalDate={arrivalDate}
-            isEstimated={isEstimated}
-            profileKey={profileKey}
-          />
-        )}
         <div className="flex flex-col gap-3">
           {groups.map((group, i) => (
             <PhaseAccordion
@@ -1280,6 +1337,18 @@ function Timeline({
             />
           ))}
         </div>
+        {/* Not worth offering reminders once the guide is past its own
+            coverage window -- there's nothing upcoming left to remind
+            anyone about. */}
+        {!isWellPastWindow && (
+          <RemindersCard
+            calendarItems={calendarItems}
+            guide={guide}
+            arrivalDate={arrivalDate}
+            isEstimated={isEstimated}
+            profileKey={profileKey}
+          />
+        )}
       </div>
     </>
   );
