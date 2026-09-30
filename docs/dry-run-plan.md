@@ -1,126 +1,281 @@
-# Dry run plan (SAA-58)
+# Una dry run: usability and testing plan (SAA-58)
 
-The PRD's Week 4 "done means" is two things: the metrics report generates
-(SAA-51, done — see `apps/web/scripts/metrics-report.mjs`), and no critical
-issue turns up in a dry run with three panel members from outside the
-original 21-person survey.
+Updated 2026-09-30. The team's working copy, with the findings log and
+dropdowns, is the shared doc:
+https://claude.ai/code/artifact/3eb354a2-4db4-4a0a-9c0a-0249ca21179a.
+This file mirrors it so the plan stays with the code; if the two
+disagree, update this file from the doc.
 
-That second condition needs a defined protocol to actually be checkable —
-"no critical issue" is meaningless without agreeing what counts as one
-first. Neither `prd.md` nor `decisions.md` defines it, so this document
-does, plus the mechanics of running the session and reading the results
-back out afterward.
+## Purpose
 
-## Why outside the original survey
+The dry run passes when three new participants each get from the landing page to their own guide, and nobody hits a critical issue (defined in the last section). It is the PRD's Week 4 launch gate. This plan replaces the earlier September version of this file, because the product has changed a lot since then.
 
-`prd.md`'s own caution: 12 of the 21 survey respondents asked to trial the
-tool, 9 left an email — that panel is warm and will rate the product
-generously. The dry run exists specifically to get a reaction from people
-who have no relationship to this project, before the real launch does.
-Recruiting a fourth panel member from the original 21 defeats the point
-even if the other three are new; keep it to genuinely new people.
+It runs in two rounds:
 
-## Who to recruit
+1. **Team pass (us, about 45 minutes each).** We work through the functional, content, device and analytics checklists (Parts B–E) and fix anything critical before real participants see it.
+2. **Participant sessions (3 people, about 30 minutes each).** These are moderated think-aloud sessions (Part A) with admitted UBC international students who did not take the original 21-person survey. The survey panel is warm and would rate us generously.
 
-Three admitted UBC international students who did **not** respond to the
-original survey. Reasonable targets:
+**What we want to learn**
 
-- At least one graduate and one undergraduate (the undergrad path has its
-  own in-product caveat, `docs/decisions.md` item 5 — worth seeing whether
-  that caveat actually lands or just reads as filler)
-- Ideally a spread of citizenships that land in different buckets (e.g.
-  one visa-required, one eTA-eligible — `apps/web/src/lib/buckets.ts`), so
-  the session isn't just re-testing the one pilot bucket everyone else has
-  already looked at
-- People who'd actually use this: someone who hasn't yet done their study
-  permit/SIN/MSP paperwork, not someone already fully settled
+- Can a student who has never heard of Una understand it and start without help?
+- Do they trust a step enough to act on it? Do they notice and use the sources?
+- Which dates, words or steps confuse them?
+- Do they find and use the calendar and email reminders at the end of the page?
 
-## What counts as a critical issue
+**New since the last plan, so test these hardest**
 
-A finding is **critical** — blocks calling the dry run clean — if it's any
-of:
+| Area | What changed |
+| --- | --- |
+| Landing | New headline; the program buttons now sit right under the headline; the checklist box lists only what the guides contain |
+| Intake | New description; the full alphabetical country list opens when the field is tapped |
+| Timeline | Journey stepper, Next up card, phase accordions, progress count |
+| Dates | Every step reads "Aim to do by …"; the old estimate banner is gone, and guessed dates carry an Estimated tag instead |
+| Immigration steps | A "Last verified … on IRCC" note and a reminder to check IRCC before submitting |
+| New steps | Co-op or work placement (conditional), checking your permit at the border, opening a bank account |
+| Reminders | A dark closing card at the end: Add to my calendar (.ics download) and email sign-up |
+| Tagline | Removed everywhere |
 
-1. **Breaks the core promise.** A "verified" step's source link is dead,
-   wrong, or doesn't actually support the claim shown. This is the one
-   thing the whole architecture (whitelist, citations, confidence
-   threshold) exists to prevent — any instance of it is critical by
-   definition, no matter how minor it looks.
-2. **Blocks task completion.** The participant cannot get from landing to
-   a rendered guide at all, or the app crashes/white-screens, for their
-   real citizenship + program level + arrival date.
-3. **Shows another user's data.** Any sign of checkbox state, profile, or
-   feedback bleeding across sessions/profiles. (This exact class of bug
-   was found and fixed twice already this build — SAA-73's crawl-cache
-   issue aside, the checkbox cross-guide leak and the missing arrival-date
-   scoping — so it's explicitly worth re-checking here, not assuming
-   fixed-and-done.)
-4. **Silent data loss.** A rating, checkbox, or reminder opt-in the
-   participant visibly submitted doesn't show up in Supabase afterward
-   (see "Reading results back," below, for how to check).
+## Roles and setup
 
-Everything else — confusing wording, a caveat that doesn't land, a step
-that feels oddly placed, "I wish it also covered X" — is a **finding**,
-worth writing down and worth fixing before general launch, but it does not
-block calling this gate passed. Write findings down anyway; there's no
-reason to lose them.
+For each participant session, one person moderates and one takes notes. Nobody else speaks. In the team pass, each of us takes a slice of the test profiles below, so all seven country groups get covered.
 
-## Running the session
+| Role | What they do | Who |
+| --- | --- | --- |
+| Moderator | Runs the script in Part A; never explains or helps | |
+| Note-taker | Fills the findings log live, with timestamps and direct quotes | |
+| Data checker | Runs the metrics report after each session block (Part E) | |
+| Content reviewer | Checks the new steps against their sources (Part C) | |
 
-Moderated, one participant at a time, think-aloud, no coaching:
+**Before any session**
 
-1. Give them nothing but the production URL (whatever Vercel deploy is
-   live). Don't pre-explain what the product does — the landing page is
-   supposed to do that.
-2. Ask them to imagine they're an admitted international student about to
-   move to UBC, and to talk through what they're thinking as they go.
-3. Let them pick their own real (or realistic) citizenship, program level,
-   and arrival date on Intake. Don't steer them toward the pilot bucket.
-4. Once the guide renders, ask them to actually use it as they naturally
-   would for a few minutes: expand a step or two, check off something,
-   give at least one step and the overall checklist a rating (thumbs
-   up or down — if down, let them pick reasons/write text same as they
-   would unprompted), and try the reminder opt-in if they get to it.
-   Don't prompt for these one at a time like a script — just let the
-   session run and note which ones happened organically.
-5. Afterward, ask directly: anything confusing? Anything you didn't
-   trust? Anything you expected to see that wasn't there? (Housing is a
-   likely answer — that's expected and already a known, accepted gap, not
-   a new finding.)
+- [ ] Everyone uses the same production link: *open question: confirm the live Vercel URL and paste it here*
+- [ ] Use a private or incognito window for every run. Una saves progress in the browser, so an old run will change what you see.
+- [ ] Write down the start time (with time zone) of each session block, for the metrics report.
+- [ ] Participants use their own phone if possible, since that is how real students will use it. Have a spare phone and a laptop ready.
+- [ ] Ask for consent to take notes, and to screen-record if you want to. Tell them we are testing the product, not them.
 
-Record, per participant: device/browser used, citizenship/level/date they
-entered, which of the actions in step 4 they did unprompted vs needed a
-nudge for, any critical issues (definition above), and other findings/
-direct quotes. A plain table or a doc per participant both work — there's
-no dedicated template file for this, since the content is inherently
-about what actually happens in the room, not something to pre-structure
-in code.
+**Test profiles for the team pass**
 
-## Reading results back afterward
+The app sorts every citizenship into one of seven groups by what the student needs (visa or eTA, biometrics, medical exam). Each group gets its own guide, so test one country from each. Mix near and far arrival dates, because the page behaves differently when a student is close to flying.
 
-Two complementary sources — the moderator's notes (the only way to catch
-"confusing" or "didn't trust it," since silence in the analytics doesn't
-mean nothing was wrong) and the actual instrumented data:
+| # | Citizenship | Level | Arrival date | Also tick "haven't booked my flight" | What this profile exercises |
+| --- | --- | --- | --- | --- | --- |
+| 1 | India | Graduate | ~4 months away | Yes | Full 11-step guide incl. biometrics and medical exam; Estimated tags |
+| 2 | United States | Undergraduate | ~2 weeks away | No | No biometrics; many steps already past, so Next up shows overdue steps |
+| 3 | United Kingdom | Graduate | ~3 months away | No | eTA guide; Next up is the co-op step, so test "Doesn't apply to me" |
+| 4 | Iran | Undergraduate | ~5 months away | Yes | Visa, no medical exam |
+| 5 | South Korea | Graduate | ~6 weeks away | No | eTA plus medical exam |
+| 6 | Mexico | Undergraduate | ~2 months away | No | Visa, standard money transfer |
+| 7 | Brazil | Graduate | Yesterday | No | Arrival already passed: almost everything is behind the student |
+
+Timebox: team pass about 45 minutes per person; each participant session 30 minutes, with 15 minutes between sessions for notes.
+
+## Part A — Participant sessions
+
+Each session is 30 minutes and follows the same script, so the three sessions can be compared. The moderator reads the lines in quotes and otherwise stays quiet. If they ask for help, answer: "What would you do if I weren't here?"
+
+**Who to recruit (3 people)**
+
+- Admitted UBC international students who did not answer the original survey
+- At least one graduate and one undergraduate student
+- Different citizenship groups (for example one needing a visa, one with an eTA)
+- Ideally someone who hasn't done their study permit, SIN or MSP yet
+
+**Script**
+
+1. **Intro (2 min).** "We're testing a website, not you. There are no wrong answers. Please think out loud: say what you're looking at, what you expect, and anything that surprises you."
+2. **First impression (2 min).** Show the landing page and don't let them scroll yet. Ask: "What do you think this site does? Who is it for?" Note whether they spot the Graduate and Undergraduate buttons without scrolling.
+3. **Build your checklist (3 min).** "Imagine you've just accepted your UBC offer. Use this to build your own checklist, with your real details." Note how they find their country and whether the date field is clear.
+4. **Understand the guide (5 min).** "Tell me what you're seeing. What should you do first?" Note whether they read the Next up card, whether they understand "Aim to do by", and whether they notice the Estimated tag.
+5. **Act on a step (5 min).** "Pick a step you'd actually need to do. How would you do it?" Watch whether they open the official link and whether they notice the sources and the "Last verified" line. Then ask: "Would you trust this enough to act on it? Why or why not?"
+6. **Track progress (3 min).** "You've done that step. Show me how you'd record it." Then: "One of these steps doesn't apply to you. What would you do?" (For most people this is the co-op step.)
+7. **Reminders (3 min).** Say nothing at first and see whether they scroll to the end. If they don't, ask: "Is there a way to get a reminder before a deadline?" Watch whether they choose the calendar, the email or neither, and ask why.
+8. **Come back later (2 min).** "Close the tab. It's next week and you want to check your list again." Watch whether they reopen the same link and whether their ticks are still there.
+9. **Rate and share (2 min).** Don't prompt for the rating button; note whether they find it. Then: "Would you send this to a friend? How?"
+10. **Debrief (3 min).** Ask: "Anything confusing? Anything you didn't trust? Anything you expected that wasn't there?" If they mention housing, that's a known gap; note it but don't treat it as new.
+
+**What the note-taker records per participant**
+
+- Device, browser, and the citizenship, level and date they entered
+- Time from landing to their guide appearing
+- For each step of the script: done unprompted, done after a nudge, or not done
+- Direct quotes, especially about trust, dates and confusion
+- Any critical issue (definition in the last section), flagged immediately
+
+## Part B — Functional checklist (team pass)
+
+Tick each box once it works on your device. Anything that fails goes in the findings log, with the profile number and device.
+
+**Landing**
+
+- [ ] On a phone, the headline and both buttons are visible without scrolling
+- [ ] The checklist box lists 8 items, and the housing note links to UBC Student Housing and the Facebook group
+- [ ] Footer shows sources and "last checked 2026-09-24"
+- [ ] Graduate and Undergraduate each open the intake page with the right level
+
+**Intake**
+
+- [ ] Tapping the country field opens all 21 countries in alphabetical order
+- [ ] Typing "in" shows India and Indonesia first
+- [ ] Tapping outside the list or pressing Escape closes it
+- [ ] "Build my checklist" stays disabled until both a country and a date are chosen
+- [ ] Back returns to the landing page
+
+**Guide**
+
+- [ ] The guide appears in under 2 seconds on campus wifi or mobile data
+- [ ] The journey stepper marks the right phase with "You are here"
+- [ ] Next up shows the earliest step not yet done, including overdue steps (profile 2)
+- [ ] The current phase starts open; tapping another phase opens and closes it
+- [ ] Every date reads "Aim to do by …"; profiles that ticked "haven't booked my flight" also show Estimated tags
+- [ ] IRCC steps show "Last verified … on IRCC" and the check-before-you-submit reminder
+- [ ] Each official link and each source link opens the right page in a new tab
+- [ ] No step lists the same source twice
+- [ ] "Read more" expands and collapses the explanation
+
+**Checkboxes and progress**
+
+- [ ] Tapping a checkbox cycles: done (✓), then doesn't apply (–), then not done
+- [ ] The progress count updates, and a step marked "doesn't apply" is no longer counted
+- [ ] "Doesn't apply to me" on the Next up card removes that step and shows the next one
+- [ ] Reload: every tick is still there
+- [ ] Change the arrival date (same country) in the link: ticks from the old date do **not** carry over
+- [ ] Open a different country's guide: its ticks are separate
+
+**Reminders card (end of page)**
+
+- [ ] "Add to my calendar" downloads a file that opens in Google, Apple or Outlook Calendar
+- [ ] The calendar has only upcoming steps, each with reminders a week and a day before
+- [ ] Download again after changing a tick: the events update instead of duplicating
+- [ ] Email: an invalid address shows an error; a valid one shows "You're signed up"
+- [ ] Profile 7 (arrival yesterday): check how the card behaves when most dates are in the past
+
+**Rating, sharing, returning**
+
+- [ ] The floating rating button appears after scrolling down; thumbs up offers "Share on WhatsApp"
+- [ ] Thumbs down shows reason chips and an optional text box
+- [ ] Per-step thumbs work, and thumbs down asks for reasons
+- [ ] "Share on WhatsApp" opens WhatsApp with the message filled in (try both iPhone and Android)
+- [ ] Send your guide link to a teammate who already has their own guide: they must see the guide from the link, not their own saved profile
+- [ ] If you used Una before today: reopening your old link shows a "content changed" banner, because every guide was updated on 2026-09-30
+- [ ] "Start over" returns to the landing page
+
+## Part C — Content accuracy review
+
+The content reviewer opens each step's source page and confirms the step says what the source says, with nothing added. A step whose source doesn't back up a claim is a critical issue. Start with the three new steps: they went live on 2026-09-30 and nobody on the team has read them in the app yet.
+
+| Step | Source it cites | What to check | Checked by |
+| --- | --- | --- | --- |
+| **New:** If your program has a required co-op or work placement | UBC – Co-op or student work placements | No work permit needed since April 1, 2026; eligibility list; medical exam before the study permit for restricted jobs | |
+| **New:** Check your study permit before leaving the officer's desk | UBC – Get your study permit when you enter Canada | The three "may work" condition wordings are quoted exactly; 24 hours a week (20 on permits issued before Nov 8, 2024) | |
+| **New:** Open a Canadian bank account | Financial Consumer Agency of Canada – Opening a bank account | The two ID options; original ID, not photocopies; may need to go in person | |
+| Apply for your study permit | IRCC | Fee and online-only rule; the date is 90 days before arrival | |
+| Biometrics | IRCC | Within 30 days of the instruction letter | |
+| Immigration medical exam | IRCC | Panel physician; only for the countries that need it | |
+| Pay tuition | UBC | Winter Session deadline; transfer lead time for slower money corridors | |
+| Port of entry documents | IRCC | Carry-on document list; the two guides fixed for "your UBC" (UK graduate, South Korea undergraduate) now read "from UBC" | |
+| Apply for SIN | UBC and Service Canada | Graduate day 3, undergraduate day 10 | |
+| Apply for MSP | UBC and Government of BC | Which office handles it; the 3-month wait and iMED coverage | |
+| Check MSP status | Government of BC | Follow-up around day 20 | |
+
+**Also check**
+
+- [ ] The dates make sense to someone who has been through it. Is 90 days before arrival realistic for the study permit in each country? (IRCC processing times vary by country.)
+- [ ] The co-op step reads as optional to students without a co-op, and "Doesn't apply to me" is an obvious way out.
+- [ ] Nothing mentions UBCcard, U-Pass or phone plans. They aren't covered yet, so they should not be implied anywhere.
+- [ ] **Freshness:** IRCC steps show a "Stale" warning after 30 days. The oldest IRCC check is 2026-09-24, so the pipeline must re-verify the sources before 2026-10-24.
+
+## Part D — Devices, browsers and accessibility
+
+Only real devices can cover these. Every build so far was checked in emulated Chrome, which passed the automated accessibility check with no problems, but that can't see real Safari, real touch or a real screen reader (see also `docs/testing-matrix.md`). Split the rows between us, and run Part B's Guide and Checkboxes sections on each.
+
+| Device and browser | Why it matters | What to watch | Tester |
+| --- | --- | --- | --- |
+| iPhone, Safari (current iOS) | Different engine from Chrome; most likely device for students | The date picker on Intake; the floating rating button doesn't sit under the home bar; the calendar file opens in Apple Calendar | |
+| Android phone, Chrome (mid-range, not a flagship) | Slower phones show layout jumps and slow loads | Mis-taps on the small checkboxes (24×24px); guide loads in under 2 seconds | |
+| Mac, Safari | Same engine as iPhone, desktop layout | Date field; phase accordions; calendar download | |
+| Windows, Edge | Its own privacy defaults | Nothing blocked by tracking prevention; email sign-up works | |
+| Any laptop, Firefox | Third engine, never tested | General layout; calendar download | |
+| Campus wifi (not home internet) | Real network conditions | Time until the guide appears; nothing stuck loading | |
+
+**Accessibility spot checks (about 10 minutes, one person)**
+
+- [ ] **Keyboard only** (laptop): Tab reaches both landing buttons first, then every checkbox, link and button in order, with a visible focus outline, including on the dark reminders card
+- [ ] **Screen reader:** VoiceOver on iPhone or TalkBack on Android. Phase headings are announced; checkboxes announce what they will do ("Mark as done"); the Next up card makes sense when read aloud
+- [ ] **Zoom to 200%** in the browser: nothing overlaps or cuts off, and no sideways scrolling
+- [ ] **Large text** on the phone (system setting): buttons and cards still fit
+- [ ] **Colour:** Estimated tags, Overdue badges and the dark card are readable in bright light
+
+## Part E — Analytics check
+
+Every tap we watch should show up in the data afterwards. If the note-taker saw a rating submitted and the report doesn't show it, that is silent data loss, which counts as a critical issue. Run the report once after the team pass and once after the participant sessions, with a time window around each block so the two don't mix.
 
 ```
 cd apps/web
-npm run metrics -- --since=<dry-run-start-ISO-date> --until=<dry-run-end-ISO-date>
+npm run metrics -- --since=2026-10-06T14:00:00-07:00 --until=2026-10-06T17:00:00-07:00
 ```
 
-Bound the window tightly around the actual session block (both flags
-accept any Postgres-parseable timestamp, e.g. `2026-10-06` or
-`2026-10-06T14:00:00Z`). Since there's no other real traffic yet
-pre-launch, a same-day window cleanly isolates just these three sessions
-without needing to know their session ids.
+Replace the times with the real start and end of the block, including the time zone. The report needs the Supabase keys in `apps/web/.env.local`; anyone who doesn't have them can ask me to run it.
 
-Cross-check specifically for silent data loss (critical issue #4): the
-metrics report's counts of `feedback_submitted`, `step_checked`, and
-reminder opt-ins for that window should roughly match what the moderator
-watched happen live. A mismatch (moderator saw a rating submitted, report
-shows none) is itself a critical issue worth chasing down before anything
-else.
+| Event | Fires when | Check against the notes |
+| --- | --- | --- |
+| landing_view | The landing page opens | One per session |
+| level_selected | Graduate or Undergraduate is tapped | Should match landing views if the new button position works |
+| intake_field_abandon | Someone leaves Intake with a field empty | Only for people who gave up |
+| guide_generated | A guide appears, with load time | One per guide built; load time under 2 seconds |
+| step_expanded | "Read more" is opened | Matches what we saw |
+| step_checked | A checkbox changes | Count of ticks we saw |
+| outbound_click | An official link is opened | Shows which sites people actually visit |
+| feedback_submitted | An overall or per-step rating is sent | Every rating we saw, with its reasons |
+| calendar_export | The calendar file is downloaded | Every download |
+| reminder_opt_in | Email sign-up succeeds | Every sign-up; also appears in the report's opt-in count |
+| share_initiated | Share on WhatsApp is tapped | Every share |
+| return_visit | A saved guide is reopened later | Script step 8 |
 
-Given n=3, don't read the completion/helpful-rate percentages as
-meaningful statistics — three people is a smoke test, not a sample. The
-value here is entirely in the moderated observations and the pass/fail on
-critical issues; the metrics report mostly matters as the cross-check
-above and as the first real dry run of the report generator itself.
+**Keep test data from looking like real sign-ups**
+
+- In the team pass, sign up with an address that is obviously a test (for example yourname+unatest@gmail.com). Afterwards, send me the list and I'll delete those rows. The two real sign-ups from Sep 26 stay.
+- With three participants, the report's percentages are not statistics. Use the report only to confirm the data arrives and to see which actions happened.
+
+## Findings, severity and debrief
+
+The dry run is clean when the three participant sessions produce zero Critical findings. Everything else is logged and fixed in priority order before launch.
+
+**Severity scale**
+
+| Severity | Meaning | Examples |
+| --- | --- | --- |
+| Critical | Blocks calling the dry run clean | A step's source doesn't back up its claim or the link is dead; someone can't get from landing to their guide; one person's ticks or profile show up for another; a rating, tick or sign-up we saw is missing from the data |
+| Major | A participant got stuck, needed a nudge, or did the wrong thing | Misread a date as a start date; didn't find the reminders; thought the co-op step applied to them |
+| Minor | Wording, layout or polish | A confusing label; a card that looks cramped on one phone |
+| Idea | A request or suggestion | "I wish it covered housing" |
+
+**Known limitations: log them only if they cause real confusion, not as bugs**
+
+- Email reminders are stored but not sent yet; sending needs a domain and an email service first.
+- Ticks are saved in the browser only, so they don't follow someone to another phone or laptop.
+- There's no way to change the arrival date from the guide yet; you have to start over, and a new date starts with no ticks.
+- Only 21 countries are listed; anyone else picks the closest match.
+- Not covered: housing (pointer links only), UBCcard, U-Pass, phone plans, credit cards, exchange and short-term students.
+- The co-op step is shown to everyone, because intake doesn't ask about co-op.
+
+**Findings log**
+
+Add a row per finding while you test. Severity is Critical, Major, Minor or Idea; Status is New, Fixing, Fixed or Won't fix. (The shared doc has these as dropdowns.)
+
+| # | Found by | Profile or participant | Device and browser | Screen | What happened (quote if possible) | Severity | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | | | | | | | |
+| 2 | | | | | | | |
+| 3 | | | | | | | |
+| 4 | | | | | | | |
+| 5 | | | | | | | |
+
+**Debrief (30 minutes, same day as the last session)**
+
+1. Any Critical findings? If yes, the dry run isn't clean: agree on the fix and a re-test date.
+2. Walk through each participant: what they did unprompted vs. with a nudge.
+3. Group the Major findings by screen and pick the top three to fix before launch.
+4. Compare the metrics report with the notes (Part E): did every observed action arrive?
+5. Decide whether the new button position, the "Aim to do by" dates and the reminders card worked, or need another change.
+6. Owners and dates for each fix go in the findings log.
