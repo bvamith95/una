@@ -18,8 +18,8 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-black">
-      <main className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-12 sm:px-8">
-        <header className="flex flex-col gap-4">
+      <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 pb-12 pt-8 sm:gap-8 sm:px-8 sm:pt-12">
+        <header className="flex flex-col gap-3 sm:gap-4">
           <Image
             src="/logo/una-wordmark.webp"
             alt="Una"
@@ -27,7 +27,7 @@ export default function Landing() {
             height={31}
             priority
           />
-          <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-2xl font-semibold sm:text-3xl tracking-tight text-zinc-900 dark:text-zinc-50">
             Your personalised guide to getting ready for UBC and settling into
             Vancouver.
           </h1>
@@ -38,6 +38,32 @@ export default function Landing() {
             four different websites.
           </p>
         </header>
+
+        {/* The level tap is the funnel start and the only action on this page,
+            so it sits straight under the headline: before this, phones had to
+            scroll 280–670px to reach it (docs/decisions.md item 25). The
+            checklist box and housing note below are reading, not doing. */}
+        <section aria-label="Choose your program level" className="flex flex-col gap-3 pb-4">
+          <h2 className="text-base font-medium text-zinc-800 dark:text-zinc-200">
+            Which best describes you?
+          </h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Link
+              href="/intake?level=graduate"
+              onClick={() => track("level_selected", { level: "graduate" })}
+              className="rounded-xl border border-brand bg-brand px-6 py-5 text-center text-base font-semibold text-brand-foreground transition hover:bg-brand-hover hover:border-brand-hover"
+            >
+              Graduate student
+            </Link>
+            <Link
+              href="/intake?level=undergraduate"
+              onClick={() => track("level_selected", { level: "undergraduate" })}
+              className="rounded-xl border border-zinc-300 px-6 py-5 text-center text-base font-semibold text-zinc-900 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-900"
+            >
+              Undergraduate student
+            </Link>
+          </div>
+        </section>
 
         <section
           aria-label="What this covers"
@@ -87,28 +113,6 @@ export default function Landing() {
               </li>
             ))}
           </ul>
-        </section>
-
-        <section aria-label="Choose your program level" className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-            Which best describes you?
-          </h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Link
-              href="/intake?level=graduate"
-              onClick={() => track("level_selected", { level: "graduate" })}
-              className="rounded-xl border border-brand bg-brand px-6 py-5 text-center text-base font-semibold text-brand-foreground transition hover:bg-brand-hover hover:border-brand-hover"
-            >
-              Graduate student
-            </Link>
-            <Link
-              href="/intake?level=undergraduate"
-              onClick={() => track("level_selected", { level: "undergraduate" })}
-              className="rounded-xl border border-zinc-300 px-6 py-5 text-center text-base font-semibold text-zinc-900 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-900"
-            >
-              Undergraduate student
-            </Link>
-          </div>
         </section>
 
         <footer className="flex flex-col gap-2 border-t border-zinc-200 pt-4 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
