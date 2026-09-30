@@ -110,7 +110,13 @@ class StepGenerator:
             system=(
                 "You write one onboarding checklist step for an admitted UBC "
                 "international student. Use ONLY the provided sources — never "
-                "add a fact that isn't in them. Be concise and specific."
+                "add a fact that isn't in them. Be concise and specific. "
+                # Sources written for any school say "your school" or "your
+                # DLI"; an earlier run rewrote that as "your UBC"
+                # (docs/decisions.md item 24).
+                "Where a source says \"your school\" or \"your designated "
+                "learning institution\", write \"UBC\" — never \"your UBC\" "
+                "(\"your UBC account\" or \"your UBC offer\" are fine)."
             ),
             messages=[
                 {

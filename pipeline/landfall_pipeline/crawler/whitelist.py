@@ -2,7 +2,8 @@
 
 docs/architecture.md: "Strictly the whitelisted domains, no crawling
 outward." Researched 2026-09-24, product-owner signed off the same day
-(see docs/decisions.md) — all 22 URLs below are confirmed. Liveness was
+(see docs/decisions.md) — all 22 URLs below are confirmed. Three more
+were added 2026-09-30 (docs/decisions.md item 24), marked inline. Liveness was
 not verified from this sandbox (network policy blocks outbound requests
 to all four domains); re-check reachability the first time this runs
 somewhere with real network access, before trusting the pilot run's
@@ -114,6 +115,20 @@ WHITELIST: list[WhitelistEntry] = [
         organisation="UBC",
         bucket_dimension=None,
     ),
+    # Added 2026-09-30 for the second round of team feedback
+    # (docs/decisions.md item 24): checking the permit at the border, and
+    # co-op / required work placements. Both are UBC International Student
+    # Guide pages reviewed by regulated immigration advisers (RCICs/RISIAs).
+    WhitelistEntry(
+        url="https://students.ubc.ca/international-student-guide/study-permits/apply-initial-study-permit/get-study-permit-enter-canada/",
+        organisation="UBC",
+        bucket_dimension=None,
+    ),
+    WhitelistEntry(
+        url="https://students.ubc.ca/international-student-guide/working-canada/co-op-or-student-work-placements/",
+        organisation="UBC",
+        bucket_dimension=None,
+    ),
     # --- Government of BC: MSP (provincial health coverage) ---
     WhitelistEntry(
         url="https://www2.gov.bc.ca/gov/content/health/health-drug-coverage/msp/bc-residents/eligibility-and-enrolment/how-to-enrol",
@@ -155,6 +170,15 @@ WHITELIST: list[WhitelistEntry] = [
     WhitelistEntry(
         url="https://www.canada.ca/en/revenue-agency/services/tax/international-non-residents/individuals-leaving-entering-canada-non-residents/international-students-studying-canada.html",
         organisation="CRA",
+        bucket_dimension=None,
+    ),
+    # --- Financial Consumer Agency of Canada: newcomer banking ---
+    # Added 2026-09-30 (docs/decisions.md item 24). Still www.canada.ca, so
+    # the domain boundary is unchanged; UBC's own "After arriving in Canada"
+    # page links here as its guide to banking in Canada.
+    WhitelistEntry(
+        url="https://www.canada.ca/en/financial-consumer-agency/services/banking/opening-bank-account.html",
+        organisation="Financial Consumer Agency of Canada",
         bucket_dimension=None,
     ),
 ]

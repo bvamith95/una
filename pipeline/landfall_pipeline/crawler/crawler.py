@@ -7,6 +7,7 @@ review owner is alerted — both per docs/decisions.md.
 
 from __future__ import annotations
 
+import subprocess
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 
@@ -33,16 +34,31 @@ class SourceHealth:
 
 
 
-# students.ubc.ca returns 403 for httpx's default "python-httpx/..."
-# User-Agent (confirmed by direct reproduction) while a browser UA passes
-# cleanly — not policy-based blocking, just a WAF rule targeting known
-# scraper signatures. A real browser UA is honest about being a crawler
-# in intent (this pipeline only ever fetches whitelisted pages, never
-# crawls outward) but avoids tripping that specific signature match.
-DEFAULT_USER_AGENT = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-)
+# Re-tested 2026-09-30 (docs/decisions.md item 24): the browser User-Agent
+# adopted for SAA-73 now makes www.canada.ca and ircc.canada.ca time out
+# (their bot filter flags a Chrome UA with a non-browser TLS handshake),
+# while an honest crawler UA gets 200s there and on www2.gov.bc.ca.
+# students.ubc.ca now answers 403 to httpx whatever the UA, but serves
+# curl normally, so a 403 falls back to one curl fetch before counting as a
+# failure. Both paths still only ever fetch whitelisted URLs.
+# No contact URL in the UA: students.ubc.ca's WAF rejects any UA containing
+# one ("+http..." is a common bot signature).
+DEFAULT_USER_AGENT = "UnaContentPipeline/1.0"
+
+
+def _fetch_with_curl(url: str) -> str | None:
+    """Body on a 200, else None. Used only as the 403 fallback above."""
+    try:
+        proc = subprocess.run(
+            ["curl", "-sS", "-L", "--max-time", "30", "-A", DEFAULT_USER_AGENT, "-w", "\n%{http_code}", url],
+            capture_output=True,
+            text=True,
+            timeout=40,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    body, _, status = proc.stdout.rpartition("\n")
+    return body if proc.returncode == 0 and status == "200" else None
 
 
 class Crawler:
@@ -63,6 +79,12 @@ class Crawler:
 
         try:
             response = self._client.get(entry.url)
+            if response.status_code == 403:
+                body = _fetch_with_curl(entry.url)
+                if body is not None:
+                    health.consecutive_failures = 0
+                    health.last_verified = now.date()
+                    return FetchResult(entry=entry, ok=True, html=body, fetched_at=now)
             response.raise_for_status()
         except httpx.HTTPError as exc:
             health.consecutive_failures += 1

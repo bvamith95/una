@@ -38,6 +38,26 @@ def build_step_plan(bucket: BucketSignature, level: ProgramLevel) -> list[StepPl
             "study permit"
         )
 
+    # Every bucket and level: whether a program has a required co-op,
+    # practicum or work placement isn't asked at intake (it would add a
+    # question for everyone to serve a minority), so the step is phrased
+    # conditionally and students without one mark it "doesn't apply".
+    # Dated just before the study permit application because UBC's advice
+    # is to settle the restricted-occupation medical exam question before
+    # applying, so the right conditions are printed on the permit.
+    plan.append((
+        "coop-work-eligibility",
+        "after_your_offer",
+        -95,
+        "If your UBC program includes a required co-op, practicum, internship or other "
+        "student work placement: confirm you are eligible for a student work placement, "
+        "whether you still need a work permit for it, and whether you should complete an "
+        "immigration medical exam before applying for your study permit so the right "
+        "work conditions are printed on it. Start the title with \"If your program has a "
+        "required co-op or work placement\" so students without one can see at a glance "
+        "that it doesn't apply to them",
+    ))
+
     plan.append((
         "study-permit-apply",
         "after_your_offer",
@@ -102,6 +122,16 @@ def build_step_plan(bucket: BucketSignature, level: ProgramLevel) -> list[StepPl
         f"arriving on a study permit, including {entry_doc_border_note}",
     ))
 
+    plan.append((
+        "check-permit-at-border",
+        "landing_day",
+        0,
+        "Check your study permit before you leave the border services officer's desk when "
+        "you first enter Canada: confirm your personal information and conditions are "
+        "correct, and that it says you may work or may accept employment, and ask the "
+        "officer to correct anything wrong right away",
+    ))
+
     if level == "graduate":
         plan.append((
             "apply-for-sin",
@@ -119,6 +149,15 @@ def build_step_plan(bucket: BucketSignature, level: ProgramLevel) -> list[StepPl
             "Apply for a Social Insurance Number (SIN) as a new international undergraduate "
             "student, needed for any on-campus or off-campus work eligibility",
         ))
+
+    plan.append((
+        "open-bank-account",
+        "first_two_weeks",
+        5,
+        "Open a Canadian bank account after arriving in Canada as someone who is not a "
+        "Canadian citizen: your right to open an account, the original identification "
+        "you need, and whether you need to go to the bank in person",
+    ))
 
     plan.append((
         "apply-for-msp",
