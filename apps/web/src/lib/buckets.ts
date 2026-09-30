@@ -79,15 +79,23 @@ export const CITIZENSHIPS: CitizenshipEntry[] = [
   { code: "AU", label: "Australia", aliases: [], bucket: { entry_document: "eta", biometrics: "required", medical_exam: "not_required", funds_evidence: "standard", currency_corridor: "major" } },
 ];
 
+const byLabel = (a: CitizenshipEntry, b: CitizenshipEntry) => a.label.localeCompare(b.label, "en");
+
+/** Alphabetical, so a country is easy to find by scanning (team feedback,
+ * docs/decisions.md item 23). When typing, names that start with the
+ * query come first ("In" → India, Indonesia before anything containing
+ * "in"), each group still alphabetical. */
 export function searchCitizenships(query: string): CitizenshipEntry[] {
   const q = query.trim().toLowerCase();
-  if (!q) return CITIZENSHIPS;
-  return CITIZENSHIPS.filter(
+  if (!q) return [...CITIZENSHIPS].sort(byLabel);
+  const matches = CITIZENSHIPS.filter(
     (c) =>
       c.label.toLowerCase().includes(q) ||
       c.code.toLowerCase() === q ||
       c.aliases.some((a) => a.toLowerCase().includes(q))
   );
+  const startsWith = (c: CitizenshipEntry) => c.label.toLowerCase().startsWith(q);
+  return [...matches.filter(startsWith).sort(byLabel), ...matches.filter((c) => !startsWith(c)).sort(byLabel)];
 }
 
 export function resolveBucket(code: string): BucketSignature {

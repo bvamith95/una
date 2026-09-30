@@ -19,7 +19,10 @@ function IntakeForm() {
   const [isEstimate, setIsEstimate] = useState(false);
   const [showResults, setShowResults] = useState(false);
 
-  const results = useMemo(() => searchCitizenships(query).slice(0, 8), [query]);
+  // Only ~20 supported countries, so the full alphabetical list shows as
+  // soon as the field is focused — people can see whether theirs is there
+  // without guessing what to type.
+  const results = useMemo(() => searchCitizenships(query), [query]);
   const canSubmit = selected !== null && arrivalDate.length > 0;
 
   // Read via refs (not state) inside the unmount cleanup below, so the
@@ -73,8 +76,9 @@ function IntakeForm() {
             A couple of quick questions
           </h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            We use these to show you the right permit and biometrics steps —
-            nothing here is shared beyond building your checklist.
+            We use this to work out your study permit and immigration timeline
+            and to personalise your checklist. Nothing here is shared beyond
+            that.
           </p>
         </header>
 
@@ -83,7 +87,15 @@ function IntakeForm() {
             <label htmlFor="citizenship" className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
               What&apos;s your citizenship?
             </label>
-            <div className="relative">
+            <div
+              className="relative"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setShowResults(false);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setShowResults(false);
+              }}
+            >
               <input
                 id="citizenship"
                 type="text"
@@ -95,10 +107,11 @@ function IntakeForm() {
                   setShowResults(true);
                 }}
                 onFocus={() => setShowResults(true)}
+                onClick={() => setShowResults(true)}
                 placeholder="Start typing a country..."
                 className="w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-sm text-zinc-900 outline-none focus:border-brand-hover focus-visible:ring-2 focus-visible:ring-brand-hover focus-visible:ring-offset-2 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
-              {showResults && !selected && query.trim().length > 0 && (
+              {showResults && !selected && (
                 <ul className="absolute z-10 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
                   {results.length === 0 && (
                     <li className="px-3 py-2 text-sm text-zinc-500 dark:text-zinc-400">
@@ -109,6 +122,10 @@ function IntakeForm() {
                     <li key={entry.code}>
                       <button
                         type="button"
+                        // Keep focus in the input on click so the wrapper's
+                        // onBlur doesn't close the list before the click
+                        // lands (Safari doesn't focus buttons on click).
+                        onMouseDown={(e) => e.preventDefault()}
                         onClick={() => {
                           setSelected(entry);
                           setQuery("");

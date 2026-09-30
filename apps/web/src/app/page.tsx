@@ -28,13 +28,14 @@ export default function Landing() {
             priority
           />
           <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Everything you need to do before and after you land, in one place.
+            Your personalised guide to getting ready for UBC and settling into
+            Vancouver.
           </h1>
           <p className="text-base text-zinc-600 dark:text-zinc-400">
-            One personalised, source-cited checklist for your permit, money,
-            and health coverage — from accepting your offer to your first 30
-            days in Vancouver. No more piecing it together across four
-            different websites.
+            A source-cited checklist for the key steps before and after you
+            arrive — immigration, tuition and banking, health coverage, and
+            your first weeks in Vancouver. No more piecing it together across
+            four different websites.
           </p>
         </header>
 

@@ -184,7 +184,10 @@ function CheckboxButton({ status, onCycle }: { status: StepStatus; onCycle: () =
 }
 
 function SourceBlock({ step, stale }: { step: Step; stale: boolean }) {
-  if (step.sources.length === 0) return null;
+  // Some published steps cite the same page twice (two retrieved chunks
+  // from one page); show each page once.
+  const sources = step.sources.filter((source, i, all) => all.findIndex((s) => s.url === source.url) === i);
+  if (sources.length === 0) return null;
   return (
     <div
       className={`mt-3 flex flex-col gap-1 rounded-lg p-2 text-xs ${
@@ -193,9 +196,9 @@ function SourceBlock({ step, stale }: { step: Step; stale: boolean }) {
           : "text-zinc-500 dark:text-zinc-400"
       }`}
     >
-      {step.sources.map((source, i) => (
+      {sources.map((source) => (
         <a
-          key={`${source.url}-${i}`}
+          key={source.url}
           href={source.url}
           target="_blank"
           rel="noreferrer"
@@ -206,6 +209,19 @@ function SourceBlock({ step, stale }: { step: Step; stale: boolean }) {
         </a>
       ))}
     </div>
+  );
+}
+
+// Dates are Una's suggested targets (arrival date + a fixed offset), not
+// official deadlines -- "Aim to do by" makes clear the date is when to be
+// finished, not when to start, without claiming IRCC set it
+// (docs/decisions.md item 23).
+function StepDate({ date, isEstimated }: { date: Date; isEstimated: boolean }) {
+  return (
+    <>
+      Aim to do by {formatDate(date)} &middot; {formatRelativeDate(date)}
+      {isEstimated && <EstimateTag />}
+    </>
   );
 }
 
@@ -232,9 +248,8 @@ function MinimalStepCard({ step, date, isEstimated }: { step: Step; date: Date; 
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            {formatDate(date)} &middot; {formatRelativeDate(date)}
-            {isEstimated && <EstimateTag />}
+          <span className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <StepDate date={date} isEstimated={isEstimated} />
           </span>
           <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">{step.title}</h3>
         </div>
@@ -255,6 +270,28 @@ function MinimalStepCard({ step, date, isEstimated }: { step: Step; date: Date; 
         {step.where.label} &rarr;
       </a>
     </li>
+  );
+}
+
+function formatVerifiedDate(isoDate: string): string {
+  return new Date(`${isoDate}T00:00:00`).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+}
+
+// Immigration requirements and document rules change, so IRCC-sourced
+// steps show when the source was last checked up front, not only in the
+// small source links, plus a fixed (non-generated) reminder to check the
+// official page before submitting. Keyed on organisation, the same way
+// effectiveState picks the 30-day immigration recheck window.
+function ImmigrationVerifiedNote({ step }: { step: Step }) {
+  const primary = step.sources[0];
+  if (primary?.organisation !== "IRCC" || !primary.last_verified) return null;
+  return (
+    <p className="mt-2 rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+      <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+        Last verified {formatVerifiedDate(primary.last_verified)} on IRCC.
+      </span>{" "}
+      Requirements and document rules can change — check IRCC&apos;s latest before you submit anything.
+    </p>
   );
 }
 
@@ -311,9 +348,8 @@ function StepCard({
         />
         <div className="min-w-0 flex-1">
           <div className="flex flex-col gap-1">
-            <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              {formatDate(date)} &middot; {formatRelativeDate(date)}
-              {isEstimated && <EstimateTag />}
+            <span className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              <StepDate date={date} isEstimated={isEstimated} />
             </span>
             <h3
               className={`text-base font-semibold ${
@@ -329,6 +365,8 @@ function StepCard({
               Not specific to your country or program — general guidance
             </span>
           )}
+
+          {!isStale && <ImmigrationVerifiedNote step={step} />}
 
           <div className="mt-2">
             <p className={`text-sm text-zinc-700 dark:text-zinc-300 ${whyExpanded ? "" : "line-clamp-2"}`}>
@@ -872,8 +910,7 @@ function NextUpCard({
         <div className="min-w-0 flex-1">
           <p className="text-base font-semibold text-zinc-900 dark:text-zinc-50">{step.title}</p>
           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
-            {formatDate(date)} &middot; {formatRelativeDate(date)}
-            {isEstimated && <EstimateTag />}
+            <StepDate date={date} isEstimated={isEstimated} />
           </p>
           <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{phaseForOffset(step.offset_days).label}</p>
           {isOverdue && (
@@ -990,6 +1027,7 @@ function CalendarExport({
       date,
       title: step.title,
       description: [
+        "Aim to have this done by this date. It's a suggested target from Una, not an official deadline.",
         step.where.url ? `Where to do it: ${step.where.label} — ${step.where.url}` : null,
         isEstimated ? "Date estimated from the arrival date you guessed." : null,
         `Details and sources in your Una checklist: ${checklistUrl}`,
