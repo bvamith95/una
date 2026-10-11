@@ -263,15 +263,28 @@ The dry run is clean when the three participant sessions produce zero Critical f
 
 **Findings log**
 
-Add a row per finding while you test. Severity is Critical, Major, Minor or Idea; Status is New, Fixing, Fixed or Won't fix. (The shared doc has these as dropdowns.)
+Add a row per finding while you test. Severity is Critical, Major, Minor or Idea; Status is New, Fixing, Fixed or Won't fix. (The shared doc has these as dropdowns.) Rows 1–15 are from the first dry run on Oct 2, 2026; fixes shipped Oct 11 (`docs/decisions.md` item 26).
 
 | # | Found by | Profile or participant | Device and browser | Screen | What happened (quote if possible) | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
-| 4 | | | | | | | |
-| 5 | | | | | | | |
+| 1 | Dry run, Oct 2 | All 5 | Phones | Guide | Too much text at once. "Have mercy on me, I'm just a student." "I would just skip through." Fix: compact step cards, details behind Details | Major | Fixed |
+| 2 | Dry run, Oct 2 | Runs 1–3 | | Guide | Order of steps unclear; asked for big step numbers or a schedule. Fix: numbered steps, Next up shows step N of M | Major | Fixed |
+| 3 | Dry run, Oct 2 | Runs 1–3 | | Guide | Never reached the reminders at the end of the page. Fix: Remind me button near the top | Major | Fixed |
+| 4 | Dry run, Oct 2 | Runs 2 and 3 | | Landing | Unclear it's for international students; one thought he had to upload documents. Fix: headline + "no account, nothing to upload" line | Major | Fixed |
+| 5 | Dry run, Oct 2 | Run 1, Run 2, Mr. T | Phone, Chrome (Mr. T) | All screens | Couldn't tell links, buttons and navigation apart; no logo or way home on inner pages; stepper expected to go back. Fix: logo linking home on every screen, real buttons | Major | Fixed |
+| 6 | Dry run, Oct 2 | Run 1, Mr. T | | Guide | Didn't notice sources or "Last verified"; "How should I trust you?" Links looked unimportant. Fix: "Official source · checked" line and Official page button on every step | Major | Fixed |
+| 7 | Dry run, Oct 2 | All 5 | | Return visit | Nobody found their way back to their guide unprompted. Fix: "Welcome back — Continue" on the landing page | Major | Fixed |
+| 8 | Dry run, Oct 2 | All 5 | | Guide | Nobody found the checkbox to mark a step done unprompted. Fix: labelled Mark done button | Major | Fixed |
+| 9 | Dry run, Oct 2 | Mr. T | Phone, Chrome | Landing | UBC Student Housing link is broken (404 confirmed). Replacement UBC links proposed, awaiting product owner approval | Major | Fixing |
+| 10 | Dry run, Oct 2 | Mr. T | Phone, Chrome | Intake | Already-arrived students couldn't enter a past arrival date. Fix: up to 30 days back allowed | Major | Fixed |
+| 11 | Dry run, Oct 2 | Mr. L | Phone, Chrome | Intake | Couldn't find the submit button (looked disabled). Fix: always enabled, says what's missing | Minor | Fixed |
+| 12 | Dry run, Oct 2 | Run 1 | | Guide | Co-op step was step 1 and confusing: "How should I know if this applies to me?" Fix: moved after the study permit step | Major | Fixed |
+| 13 | Dry run, Oct 2 | All 5 | | Guide | Nobody found the rating button unprompted. Not changed in this round | Minor | New |
+| 14 | Dry run, Oct 2 | Mr. L, Mr. T | Phone, Chrome | Guide | Wanted the checklist as a Word or Excel file. Fix for now: Save or print (PDF); Excel/Word logged for later | Idea | Fixed |
+| 15 | Dry run, Oct 2 | Various | | Later phases | Topic pages, social proof, plain-language glossary, pictures, more countries, housing, accounts: logged in the decisions log backlog | Idea | New |
+| 16 | Analytics check, Oct 11 | — | — | Data (Supabase) | Events stop after Oct 4: the free-tier database paused, so any visits, ratings or email sign-ups between Oct 5 and Oct 11 were lost. Unpaused Oct 11. Needs a plan before launch so it can't pause again | Major | New |
+| 17 | | | | | | | |
+| 18 | | | | | | | |
 
 **Debrief (30 minutes, same day as the last session)**
 
