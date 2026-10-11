@@ -1,41 +1,8 @@
 {
-  "content_version": 2,
+  "content_version": 3,
   "program_level": "undergraduate",
   "bucket_signature": "visa_required-required-not_required-country_programme_variant-restricted",
   "steps": [
-    {
-      "id": "coop-work-eligibility",
-      "phase": "after_your_offer",
-      "offset_days": -95,
-      "title": "If your program has a required co-op or work placement, check your eligibility and study permit conditions",
-      "why": "As of April 1, 2026, you do not need a work permit for required student work placements such as a UBC Co-op, internship, or practicum, provided you meet the eligibility requirements. But you must still be admitted into a Co-op program or registered in a formal required practicum term, work-integrated learning course, or similar. To be eligible you must be a full-time student not on leave; hold a valid study permit (or have applied to extend it before it expired); have conditions printed on your initial study permit indicating you may work on campus; have a UBC letter from your Co-op office or program confirming the work is a program requirement; have an employer approved by that office; be registered in a UBC-approved Co-op, practicum or work-integrated learning course; be in a program of at least 6 months leading to a UBC degree, diploma or certificate (unless you are a visiting/exchange student not receiving a UBC credential); not be an Access or Unclassified student; and not have English or French as a second language as your primary program. If you will work in a job requiring a medical exam, it is best to complete the exam before you apply for your study permit, and include a brief explanation letter with your application stating you want proper conditions on your permit to work in restricted occupations. You can take the exam afterwards and apply to change your permit conditions, but you cannot start the position until you have a study permit with the appropriate conditions. A placement you arrange independently that is not a mandatory program requirement and does not appear on your transcript is not a student work placement for immigration purposes. If you are unsure whether your work is required, contact an Academic Advisor in your faculty or your graduate program advisor. If you submitted a Co-op work permit application before April 1, 2026, IRCC will likely withdraw it and send a letter stating a Co-op work permit is not required.",
-      "prerequisites": [
-        "A UBC offer of admission to a program that includes a required Co-op, practicum, internship or work-integrated learning term",
-        "Confirmation from your faculty, Academic Advisor or graduate program advisor that the work placement is a program requirement"
-      ],
-      "cost": null,
-      "time_estimate": null,
-      "where": {
-        "label": "Co-op or student work placements | UBC Student Services",
-        "host": "students.ubc.ca",
-        "url": "https://students.ubc.ca/international-student-guide/working-canada/co-op-or-student-work-placements/"
-      },
-      "office": null,
-      "sources": [
-        {
-          "organisation": "UBC",
-          "title": "Co-op or student work placements | UBC Student Services",
-          "url": "https://students.ubc.ca/international-student-guide/working-canada/co-op-or-student-work-placements/",
-          "last_verified": "2026-09-30"
-        }
-      ],
-      "applies_to_rules": [
-        "Program includes a required Co-op, practicum, internship, or work-integrated learning term",
-        "Not applicable if your program has no required work placement"
-      ],
-      "confidence": 0.7837214422520401,
-      "state": "verified"
-    },
     {
       "id": "study-permit-apply",
       "phase": "after_your_offer",
@@ -78,6 +45,39 @@
         "applying_from_outside_canada"
       ],
       "confidence": 0.5891116555821015,
+      "state": "verified"
+    },
+    {
+      "id": "coop-work-eligibility",
+      "phase": "after_your_offer",
+      "offset_days": -90,
+      "title": "If your program has a required co-op or work placement, check your eligibility and study permit conditions",
+      "why": "As of April 1, 2026, you do not need a work permit for required student work placements such as a UBC Co-op, internship, or practicum, provided you meet the eligibility requirements. But you must still be admitted into a Co-op program or registered in a formal required practicum term, work-integrated learning course, or similar. To be eligible you must be a full-time student not on leave; hold a valid study permit (or have applied to extend it before it expired); have conditions printed on your initial study permit indicating you may work on campus; have a UBC letter from your Co-op office or program confirming the work is a program requirement; have an employer approved by that office; be registered in a UBC-approved Co-op, practicum or work-integrated learning course; be in a program of at least 6 months leading to a UBC degree, diploma or certificate (unless you are a visiting/exchange student not receiving a UBC credential); not be an Access or Unclassified student; and not have English or French as a second language as your primary program. If you will work in a job requiring a medical exam, it is best to complete the exam before you apply for your study permit, and include a brief explanation letter with your application stating you want proper conditions on your permit to work in restricted occupations. You can take the exam afterwards and apply to change your permit conditions, but you cannot start the position until you have a study permit with the appropriate conditions. A placement you arrange independently that is not a mandatory program requirement and does not appear on your transcript is not a student work placement for immigration purposes. If you are unsure whether your work is required, contact an Academic Advisor in your faculty or your graduate program advisor. If you submitted a Co-op work permit application before April 1, 2026, IRCC will likely withdraw it and send a letter stating a Co-op work permit is not required.",
+      "prerequisites": [
+        "A UBC offer of admission to a program that includes a required Co-op, practicum, internship or work-integrated learning term",
+        "Confirmation from your faculty, Academic Advisor or graduate program advisor that the work placement is a program requirement"
+      ],
+      "cost": null,
+      "time_estimate": null,
+      "where": {
+        "label": "Co-op or student work placements | UBC Student Services",
+        "host": "students.ubc.ca",
+        "url": "https://students.ubc.ca/international-student-guide/working-canada/co-op-or-student-work-placements/"
+      },
+      "office": null,
+      "sources": [
+        {
+          "organisation": "UBC",
+          "title": "Co-op or student work placements | UBC Student Services",
+          "url": "https://students.ubc.ca/international-student-guide/working-canada/co-op-or-student-work-placements/",
+          "last_verified": "2026-09-30"
+        }
+      ],
+      "applies_to_rules": [
+        "Program includes a required Co-op, practicum, internship, or work-integrated learning term",
+        "Not applicable if your program has no required work placement"
+      ],
+      "confidence": 0.7837214422520401,
       "state": "verified"
     },
     {
@@ -412,5 +412,5 @@
   ],
   "generated_at": "2026-09-24T07:41:47.844224Z",
   "reviewed_by": "product-owner",
-  "reviewed_at": "2026-09-30T06:18:23.426215Z"
+  "reviewed_at": "2026-10-11T23:25:46.922009Z"
 }

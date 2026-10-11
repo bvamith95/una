@@ -1,6 +1,6 @@
 # Una dry run: usability and testing plan (SAA-58)
 
-Updated 2026-09-30. The team's working copy, with the findings log and
+Updated 2026-09-30; Part B updated 2026-10-11 for the changes made after the first dry run (`docs/decisions.md` item 26). The team's working copy, with the findings log and
 dropdowns, is the shared doc:
 https://claude.ai/code/artifact/3eb354a2-4db4-4a0a-9c0a-0249ca21179a.
 This file mirrors it so the plan stays with the code; if the two
@@ -118,7 +118,8 @@ Tick each box once it works on your device. Anything that fails goes in the find
 - [ ] Tapping the country field opens all 21 countries in alphabetical order
 - [ ] Typing "in" shows India and Indonesia first
 - [ ] Tapping outside the list or pressing Escape closes it
-- [ ] "Build my checklist" stays disabled until both a country and a date are chosen
+- [ ] Tapping "Build my checklist" with a field empty says what's missing
+- [ ] An arrival date up to 30 days in the past is accepted (for students who have already landed)
 - [ ] Back returns to the landing page
 
 **Guide**
@@ -127,15 +128,16 @@ Tick each box once it works on your device. Anything that fails goes in the find
 - [ ] The journey stepper marks the right phase with "You are here"
 - [ ] Next up shows the earliest step not yet done, including overdue steps (profile 2)
 - [ ] The current phase starts open; tapping another phase opens and closes it
-- [ ] Every date reads "Aim to do by …"; profiles that ticked "haven't booked my flight" also show Estimated tags
-- [ ] IRCC steps show "Last verified … on IRCC" and the check-before-you-submit reminder
+- [ ] Each step shows a big number, "Aim to do by …", the title, "Official source: … · checked …", Mark done and Official page; profiles that ticked "haven't booked my flight" also show Estimated tags
+- [ ] Details opens the explanation, documents, cost, sources and feedback; IRCC steps' details show the check-before-you-submit reminder
 - [ ] Each official link and each source link opens the right page in a new tab
 - [ ] No step lists the same source twice
-- [ ] "Read more" expands and collapses the explanation
+- [ ] "See details" on the Next up card opens that step with its details showing
+- [ ] "Remind me" jumps to the reminders card; "Save or print" prints every step, including closed phases
 
 **Checkboxes and progress**
 
-- [ ] Tapping a checkbox cycles: done (✓), then doesn't apply (–), then not done
+- [ ] Mark done turns the step number into ✓; Doesn't apply turns it into –; tapping either again undoes it
 - [ ] The progress count updates, and a step marked "doesn't apply" is no longer counted
 - [ ] "Doesn't apply to me" on the Next up card removes that step and shows the next one
 - [ ] Reload: every tick is still there
@@ -157,8 +159,8 @@ Tick each box once it works on your device. Anything that fails goes in the find
 - [ ] Per-step thumbs work, and thumbs down asks for reasons
 - [ ] "Share on WhatsApp" opens WhatsApp with the message filled in (try both iPhone and Android)
 - [ ] Send your guide link to a teammate who already has their own guide: they must see the guide from the link, not their own saved profile
-- [ ] If you used Una before today: reopening your old link shows a "content changed" banner, because every guide was updated on 2026-09-30
-- [ ] "Start over" returns to the landing page
+- [ ] If you used Una before today: reopening your old link shows a "content changed" banner, because every guide was updated on 2026-10-11
+- [ ] The Una logo and "Start over" return to the landing page, which now shows "Welcome back — Continue" and reopens your guide
 
 ## Part C — Content accuracy review
 

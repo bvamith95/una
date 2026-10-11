@@ -19,12 +19,13 @@ import {
   phaseForOffset,
   resolveStepDate,
 } from "@/lib/guide";
-import { StepStatus, nextStatus, useAllStepStatuses, useStepStatus } from "@/lib/progress";
+import { StepStatus, useAllStepStatuses, useStepStatus } from "@/lib/progress";
 import { computeProfileHash, getSessionId, track } from "@/lib/analytics";
 import { loadProfile, saveProfile } from "@/lib/profile";
 import { recordVisit } from "@/lib/visits";
 import { hasOptedIn, markOptedIn } from "@/lib/reminders";
 import { buildIcs, downloadIcs } from "@/lib/calendar";
+import { SiteHeader } from "@/components/SiteHeader";
 
 // Beyond this many days after arrival, the guide is past its stated
 // coverage window (docs/prd.md: "roughly six weeks after arrival").
@@ -84,12 +85,6 @@ function ResolvingSkeleton() {
   );
 }
 
-const CHECKBOX_LABEL: Record<StepStatus, string> = {
-  not_done: "Mark as done",
-  done: "Mark as not applicable",
-  not_applicable: "Mark as not done",
-};
-
 // SAA-43's remaining scope: thumbs-down reason chips (multi-select, docs/prd.md's
 // "Feedback payload" reason[]). Values are the analytics-facing slugs, labels are
 // the displayed chip text. "housing" exists because the PRD's own risk table
@@ -130,8 +125,8 @@ function ReasonChipPicker({ onSubmit }: { onSubmit: (reasons: string[], text: st
             }`}
           >
             {/* Selected state doesn't rely on the fill color alone (WCAG
-                1.4.1) -- a checkmark mirrors how CheckboxButton pairs its
-                own states with a glyph, not just color. */}
+                1.4.1) -- a checkmark mirrors how the step status buttons pair
+                their own states with a glyph, not just color. */}
             {selected.includes(reason.value) && "✓ "}
             {reason.label}
           </button>
@@ -167,22 +162,6 @@ function buildWhatsAppShareUrl(): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 
-function CheckboxButton({ status, onCycle }: { status: StepStatus; onCycle: () => void }) {
-  const base = "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-bold transition";
-  const style =
-    status === "done"
-      ? "border-brand bg-brand text-brand-foreground"
-      : status === "not_applicable"
-        ? "border-zinc-300 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
-        : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950";
-
-  return (
-    <button type="button" onClick={onCycle} aria-label={CHECKBOX_LABEL[status]} className={`${base} ${style}`}>
-      {status === "done" ? "✓" : status === "not_applicable" ? "–" : ""}
-    </button>
-  );
-}
-
 function SourceBlock({ step, stale }: { step: Step; stale: boolean }) {
   // Some published steps cite the same page twice (two retrieved chunks
   // from one page); show each page once.
@@ -190,10 +169,10 @@ function SourceBlock({ step, stale }: { step: Step; stale: boolean }) {
   if (sources.length === 0) return null;
   return (
     <div
-      className={`mt-3 flex flex-col gap-1 rounded-lg p-2 text-xs ${
+      className={`mt-1 flex flex-col gap-1 rounded-lg text-xs ${
         stale
-          ? "bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
-          : "text-zinc-500 dark:text-zinc-400"
+          ? "bg-amber-50 p-2 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
+          : "text-zinc-600 dark:text-zinc-400"
       }`}
     >
       {sources.map((source) => (
@@ -286,7 +265,7 @@ function ImmigrationVerifiedNote({ step }: { step: Step }) {
   const primary = step.sources[0];
   if (primary?.organisation !== "IRCC" || !primary.last_verified) return null;
   return (
-    <p className="mt-2 rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+    <p className="rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
       <span className="font-semibold text-zinc-900 dark:text-zinc-100">
         Last verified {formatVerifiedDate(primary.last_verified)} on IRCC.
       </span>{" "}
@@ -295,23 +274,137 @@ function ImmigrationVerifiedNote({ step }: { step: Step }) {
   );
 }
 
+// Done / doesn't-apply as two labelled buttons instead of one three-state
+// checkbox: in the dry run (docs/decisions.md item 26) none of five
+// participants found the 24px checkbox on their own, and cycling through
+// an unlabelled third state was its own puzzle. Separate components so a
+// card can put them on different rows.
+interface StatusButtonProps {
+  status: StepStatus;
+  onChange: (next: StepStatus) => void;
+  describedBy: string;
+}
+
+function MarkDoneButton({ status, onChange, describedBy }: StatusButtonProps) {
+  const isDone = status === "done";
+  return (
+    <button
+      type="button"
+      aria-pressed={isDone}
+      aria-describedby={describedBy}
+      onClick={() => onChange(isDone ? "not_done" : "done")}
+      className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-2.5 text-sm font-semibold transition ${
+        isDone
+          ? "border-brand bg-brand text-brand-foreground hover:bg-brand-hover"
+          : "border-zinc-400 bg-white text-zinc-900 hover:border-zinc-700 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-50"
+      }`}
+    >
+      <span
+        aria-hidden
+        className={`flex h-4 w-4 items-center justify-center rounded border text-[11px] leading-none ${
+          isDone ? "border-brand-foreground" : "border-zinc-500"
+        }`}
+      >
+        {isDone ? "✓" : ""}
+      </span>
+      {isDone ? "Done" : "Mark done"}
+    </button>
+  );
+}
+
+function NotApplicableButton({ status, onChange, describedBy }: StatusButtonProps) {
+  const isNotApplicable = status === "not_applicable";
+  return (
+    <button
+      type="button"
+      aria-pressed={isNotApplicable}
+      aria-describedby={describedBy}
+      onClick={() => onChange(isNotApplicable ? "not_done" : "not_applicable")}
+      className="min-h-10 rounded-lg px-1 text-sm text-zinc-600 underline underline-offset-2 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+    >
+      {isNotApplicable ? "Doesn't apply · Undo" : "Doesn't apply to me"}
+    </button>
+  );
+}
+
+// The official page as a real button, not a small underlined link: the
+// dry run's participants read the small links as unimportant, and one
+// couldn't tell links, buttons and navigation apart.
+function OfficialLinkButton({ step }: { step: Step }) {
+  if (!step.where.url) return null;
+  return (
+    <a
+      href={step.where.url}
+      target="_blank"
+      rel="noreferrer"
+      onClick={() => track("outbound_click", { step_id: step.id, host: step.where.host })}
+      className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-brand-text px-2.5 text-sm font-semibold text-brand-text hover:bg-brand/10 dark:border-brand dark:text-brand"
+    >
+      Official page
+      <span aria-hidden>↗</span>
+      <span className="sr-only"> on {step.where.host} (opens in a new tab)</span>
+    </a>
+  );
+}
+
+// Who says so, up front on every step: one participant trusted Una
+// precisely because the links went to Government of Canada pages, another
+// never noticed the sources at all because they sat at the bottom.
+function SourceLine({ step }: { step: Step }) {
+  const primary = step.sources[0];
+  if (!primary) return null;
+  return (
+    <p className="text-xs text-zinc-600 dark:text-zinc-400">
+      <span aria-hidden className="text-brand-text dark:text-brand">✓ </span>
+      Official source: <span className="font-medium text-zinc-800 dark:text-zinc-200">{primary.organisation}</span>
+      {primary.last_verified && <> &middot; checked {formatVerifiedDate(primary.last_verified)}</>}
+    </p>
+  );
+}
+
+function StepNumber({ number, status }: { number: number; status: StepStatus }) {
+  const style =
+    status === "done"
+      ? "bg-brand text-brand-foreground"
+      : status === "not_applicable"
+        ? "bg-zinc-100 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400"
+        : "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900";
+  return (
+    <span
+      aria-hidden
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base font-bold ${style}`}
+    >
+      {status === "done" ? "✓" : status === "not_applicable" ? "–" : number}
+    </span>
+  );
+}
+
+// Compact by default (docs/decisions.md item 26): every dry-run participant
+// said the guide showed too much at once, so a step shows only its number,
+// date, title, source and the two actions; the explanation, document list,
+// cost, sources and feedback sit behind "Details".
 function StepCard({
   arrivalDate,
   step,
+  number,
   isEstimated,
   feedbackContext,
   profileKey,
+  isDetailsOpen,
+  onToggleDetails,
 }: {
   arrivalDate: Date;
   step: Step;
+  number: number;
   isEstimated: boolean;
   feedbackContext: FeedbackContext;
   profileKey: string;
+  isDetailsOpen: boolean;
+  onToggleDetails: () => void;
 }) {
   const date = resolveStepDate(arrivalDate, step);
   const state: StepState = effectiveState(step);
   const [status, setStatus] = useStepStatus(profileKey, step.id);
-  const [whyExpanded, setWhyExpanded] = useState(false);
   const [thumbsPhase, setThumbsPhase] = useState<"idle" | "reasons" | "done">("idle");
 
   if (state === "no_source") {
@@ -320,178 +413,183 @@ function StepCard({
 
   const isStale = state === "stale";
   const isNotSpecific = state === "not_specific";
-  const isDone = status === "done";
+  const titleId = `${stepAnchorId(step.id)}-title`;
+  const detailsId = `${stepAnchorId(step.id)}-details`;
+
+  function changeStatus(next: StepStatus) {
+    setStatus(next);
+    track("step_checked", { step_id: step.id, status: next });
+  }
 
   return (
     <li
       id={stepAnchorId(step.id)}
       tabIndex={-1}
-      className={`scroll-mt-6 rounded-xl border p-4 focus-visible:outline-2 focus-visible:outline-brand-hover ${
+      className={`scroll-mt-6 rounded-xl border p-3 shadow-sm sm:p-4 focus-visible:outline-2 focus-visible:outline-brand-hover print:break-inside-avoid print:shadow-none ${
         isStale ? "border-amber-300 dark:border-amber-800" : "border-zinc-200 dark:border-zinc-800"
       }`}
     >
       {isStale && (
         <div className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
           Stale — this source hasn&apos;t been rechecked recently. The step is still shown, but double-check the
-          official link below.
+          official page.
         </div>
       )}
 
       <div className="flex items-start gap-3">
-        <CheckboxButton
-          status={status}
-          onCycle={() => {
-            const next = nextStatus(status);
-            setStatus(next);
-            track("step_checked", { step_id: step.id, status: next });
-          }}
-        />
+        <StepNumber number={number} status={status} />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-col gap-1">
-            <span className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              <StepDate date={date} isEstimated={isEstimated} />
-            </span>
-            <h3
-              className={`text-base font-semibold ${
-                isDone ? "text-zinc-600 line-through dark:text-zinc-400" : "text-zinc-900 dark:text-zinc-50"
-              }`}
-            >
-              {step.title}
-            </h3>
+          <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            <StepDate date={date} isEstimated={isEstimated} />
+          </p>
+          <h3
+            id={titleId}
+            className={`mt-0.5 text-base font-semibold ${
+              status === "done"
+                ? "text-zinc-600 line-through dark:text-zinc-400"
+                : status === "not_applicable"
+                  ? "text-zinc-500 dark:text-zinc-400"
+                  : "text-zinc-900 dark:text-zinc-50"
+            }`}
+          >
+            <span className="sr-only">Step {number}: </span>
+            {step.title}
+          </h3>
+          <div className="mt-1">
+            <SourceLine step={step} />
           </div>
-
           {isNotSpecific && (
             <span className="mt-1 inline-block w-fit rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
               Not specific to your country or program — general guidance
             </span>
           )}
+          <p className="mt-1 hidden break-all text-xs text-zinc-600 print:block">{step.where.url}</p>
+        </div>
+      </div>
 
-          {!isStale && <ImmigrationVerifiedNote step={step} />}
+      {/* Actions span the card's full width so they fit on two rows even on
+          a 320px phone: primary actions first, the quieter ones below. */}
+      <div className="mt-3 flex flex-wrap items-center gap-2 print:hidden">
+        <MarkDoneButton status={status} describedBy={titleId} onChange={changeStatus} />
+        <OfficialLinkButton step={step} />
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 print:hidden">
+        <button
+          type="button"
+          aria-expanded={isDetailsOpen}
+          aria-controls={detailsId}
+          aria-describedby={titleId}
+          onClick={() => {
+            if (!isDetailsOpen) track("step_expanded", { step_id: step.id, state });
+            onToggleDetails();
+          }}
+          className="inline-flex min-h-10 items-center gap-1 rounded-lg pr-1 text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-zinc-50"
+        >
+          {isDetailsOpen ? "Hide details" : "Details"}
+          <ChevronIcon open={isDetailsOpen} />
+        </button>
+        <NotApplicableButton status={status} describedBy={titleId} onChange={changeStatus} />
+      </div>
 
-          <div className="mt-2">
-            <p className={`text-sm text-zinc-700 dark:text-zinc-300 ${whyExpanded ? "" : "line-clamp-2"}`}>
-              {step.why}
-            </p>
-            {step.why.length > 100 && (
-              <button
-                type="button"
-                onClick={() => {
-                  const next = !whyExpanded;
-                  setWhyExpanded(next);
-                  if (next) track("step_expanded", { step_id: step.id, state });
-                }}
-                aria-expanded={whyExpanded}
-                className="mt-1 text-xs font-medium text-brand-text dark:text-brand"
-              >
-                {whyExpanded ? "Show less" : "Read more"}
-              </button>
-            )}
+      <div id={detailsId} hidden={!isDetailsOpen} className="mt-3 border-t border-zinc-100 pt-3 dark:border-zinc-900 print:hidden">
+        {!isStale && <ImmigrationVerifiedNote step={step} />}
+
+        <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{step.why}</p>
+
+        {step.prerequisites.length > 0 && (
+          <div className="mt-3">
+            <h4 className="text-xs font-medium text-zinc-600 dark:text-zinc-400">What you need</h4>
+            <ul className="mt-1 flex list-disc flex-col gap-0.5 pl-4 text-xs text-zinc-700 dark:text-zinc-300">
+              {step.prerequisites.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
           </div>
+        )}
 
-          {step.prerequisites.length > 0 && (
-            <div className="mt-3">
-              <h4 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">What you need</h4>
-              <ul className="mt-1 flex list-disc flex-col gap-0.5 pl-4 text-xs text-zinc-600 dark:text-zinc-400">
-                {step.prerequisites.map((item, i) => (
-                  <li key={i}>{item}</li>
-                ))}
-              </ul>
+        <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+          {step.cost && (
+            <div>
+              <dt className="inline font-medium">Cost: </dt>
+              <dd className="inline">{step.cost}</dd>
             </div>
           )}
-
-          <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
-            {step.cost && (
-              <div>
-                <dt className="inline font-medium">Cost: </dt>
-                <dd className="inline">{step.cost}</dd>
-              </div>
-            )}
-            {step.time_estimate && (
-              <div>
-                <dt className="inline font-medium">Takes: </dt>
-                <dd className="inline">{step.time_estimate}</dd>
-              </div>
-            )}
-          </dl>
-
-          {step.office && (
-            <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-              <span className="font-medium">Who handles this: </span>
-              {step.office.name}
-              {step.office.note ? ` — ${step.office.note}` : ""}
-            </p>
+          {step.time_estimate && (
+            <div>
+              <dt className="inline font-medium">Takes: </dt>
+              <dd className="inline">{step.time_estimate}</dd>
+            </div>
           )}
+        </dl>
 
-          <a
-            href={step.where.url}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => track("outbound_click", { step_id: step.id, host: step.where.host })}
-            className="mt-3 inline-block text-sm font-medium text-brand-text underline underline-offset-2 dark:text-brand"
-          >
-            {step.where.label} ({step.where.host}) &rarr;
-          </a>
+        {step.office && (
+          <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
+            <span className="font-medium">Who handles this: </span>
+            {step.office.name}
+            {step.office.note ? ` — ${step.office.note}` : ""}
+          </p>
+        )}
 
-          <SourceBlock step={step} stale={isStale} />
+        <h4 className="mt-3 text-xs font-medium text-zinc-600 dark:text-zinc-400">Sources</h4>
+        <SourceBlock step={step} stale={isStale} />
 
-          {step.applies_to_rules.length > 0 && (
-            <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
-              <span className="font-medium">Why this is in your guide: </span>
-              {step.applies_to_rules[0]}
-            </p>
-          )}
+        {step.applies_to_rules.length > 0 && (
+          <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
+            <span className="font-medium">Why this is in your guide: </span>
+            {step.applies_to_rules[0]}
+          </p>
+        )}
 
-          <div className="mt-3 border-t border-zinc-100 pt-3 dark:border-zinc-900">
-            {thumbsPhase === "done" ? (
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">Thanks for letting us know.</span>
-            ) : thumbsPhase === "reasons" ? (
-              <ReasonChipPicker
-                onSubmit={(reasons, text) => {
+        <div className="mt-3 border-t border-zinc-100 pt-3 dark:border-zinc-900">
+          {thumbsPhase === "done" ? (
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">Thanks for letting us know.</span>
+          ) : thumbsPhase === "reasons" ? (
+            <ReasonChipPicker
+              onSubmit={(reasons, text) => {
+                setThumbsPhase("done");
+                track("feedback_submitted", {
+                  scope: "step",
+                  value: "down",
+                  reason: reasons,
+                  text: text || undefined,
+                  step_id: step.id,
+                  profile_hash: feedbackContext.profileHash,
+                  content_version: feedbackContext.contentVersion,
+                  seconds_since_generation: secondsSinceGeneration(feedbackContext),
+                });
+              }}
+            />
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-zinc-600 dark:text-zinc-400">Was this step helpful?</span>
+              <button
+                type="button"
+                aria-label="Yes, this was helpful"
+                onClick={() => {
                   setThumbsPhase("done");
                   track("feedback_submitted", {
                     scope: "step",
-                    value: "down",
-                    reason: reasons,
-                    text: text || undefined,
+                    value: "up",
                     step_id: step.id,
                     profile_hash: feedbackContext.profileHash,
                     content_version: feedbackContext.contentVersion,
                     seconds_since_generation: secondsSinceGeneration(feedbackContext),
                   });
                 }}
-              />
-            ) : (
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-zinc-600 dark:text-zinc-400">Was this helpful?</span>
-                <button
-                  type="button"
-                  aria-label="Yes, this was helpful"
-                  onClick={() => {
-                    setThumbsPhase("done");
-                    track("feedback_submitted", {
-                      scope: "step",
-                      value: "up",
-                      step_id: step.id,
-                      profile_hash: feedbackContext.profileHash,
-                      content_version: feedbackContext.contentVersion,
-                      seconds_since_generation: secondsSinceGeneration(feedbackContext),
-                    });
-                  }}
-                  className="rounded-md px-1.5 py-0.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900"
-                >
-                  👍
-                </button>
-                <button
-                  type="button"
-                  aria-label="No, this was not helpful"
-                  onClick={() => setThumbsPhase("reasons")}
-                  className="rounded-md px-1.5 py-0.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900"
-                >
-                  👎
-                </button>
-              </div>
-            )}
-          </div>
+                className="rounded-md px-1.5 py-0.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900"
+              >
+                👍
+              </button>
+              <button
+                type="button"
+                aria-label="No, this was not helpful"
+                onClick={() => setThumbsPhase("reasons")}
+                className="rounded-md px-1.5 py-0.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900"
+              >
+                👎
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </li>
@@ -529,7 +627,7 @@ function FloatingRatingButton({ allDone, feedbackContext }: { allDone: boolean; 
   const [phase, setPhase] = useState<RatingPhase>("rate");
 
   return (
-    <div className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-2">
+    <div className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-2 print:hidden">
       {open && (
         <div
           role="dialog"
@@ -691,6 +789,9 @@ function PhaseAccordion({
   isEstimated,
   feedbackContext,
   profileKey,
+  stepNumbers,
+  openDetails,
+  onToggleDetails,
 }: {
   group: PhaseGroup;
   isCurrent: boolean;
@@ -700,6 +801,9 @@ function PhaseAccordion({
   isEstimated: boolean;
   feedbackContext: FeedbackContext;
   profileKey: string;
+  stepNumbers: Record<string, number>;
+  openDetails: Set<string>;
+  onToggleDetails: (stepId: string) => void;
 }) {
   const { phase, steps, isPast, doneCount, trackableCount } = group;
   const dates = steps.map((s) => resolveStepDate(arrivalDate, s));
@@ -746,22 +850,25 @@ function PhaseAccordion({
               {trackableCount > 0 && ` · ${doneCount} of ${trackableCount} done`}
             </span>
           </span>
-          <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400 print:hidden">
             {isOpen ? "Hide" : "Show"}
             <ChevronIcon open={isOpen} />
           </span>
         </button>
       </h2>
-      <div id={panelId} hidden={!isOpen} className="border-t border-zinc-100 p-4 dark:border-zinc-900">
+      <div id={panelId} hidden={!isOpen} data-print-show className="border-t border-zinc-100 px-2 py-3 sm:p-4 dark:border-zinc-900">
         <ul className="flex flex-col gap-3">
           {steps.map((step) => (
             <StepCard
               key={step.id}
               arrivalDate={arrivalDate}
               step={step}
+              number={stepNumbers[step.id]}
               isEstimated={isEstimated}
               feedbackContext={feedbackContext}
               profileKey={profileKey}
+              isDetailsOpen={openDetails.has(step.id)}
+              onToggleDetails={() => onToggleDetails(step.id)}
             />
           ))}
         </ul>
@@ -870,12 +977,16 @@ function JourneyStepper({
 // this card.
 function NextUpCard({
   step,
+  number,
+  total,
   arrivalDate,
   isEstimated,
   profileKey,
   onSeeDetails,
 }: {
   step: Step;
+  number: number;
+  total: number;
   arrivalDate: Date;
   isEstimated: boolean;
   profileKey: string;
@@ -891,13 +1002,13 @@ function NextUpCard({
   }
 
   return (
-    <section aria-labelledby="next-up-heading" className="rounded-xl border-2 border-brand p-4">
+    <section aria-labelledby="next-up-heading" className="rounded-xl border-2 border-brand p-4 print:hidden">
       <div className="flex items-center justify-between gap-2">
         <h2
           id="next-up-heading"
           className="text-xs font-semibold uppercase tracking-wide text-brand-text dark:text-brand"
         >
-          Next up
+          Next up &middot; step {number} of {total}
         </h2>
         {isOverdue && (
           <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
@@ -906,42 +1017,35 @@ function NextUpCard({
         )}
       </div>
       <div className="mt-2 flex items-start gap-3">
-        <CheckboxButton status={status} onCycle={() => mark(nextStatus(status))} />
+        <StepNumber number={number} status={status} />
         <div className="min-w-0 flex-1">
-          <p className="text-base font-semibold text-zinc-900 dark:text-zinc-50">{step.title}</p>
+          <p id="next-up-title" className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            {step.title}
+          </p>
           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
             <StepDate date={date} isEstimated={isEstimated} />
           </p>
-          <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{phaseForOffset(step.offset_days).label}</p>
-          {isOverdue && (
-            <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">Already done this? Tick it off.</p>
-          )}
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            <a
-              href={step.where.url}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => track("outbound_click", { step_id: step.id, host: step.where.host })}
-              className="font-medium text-brand-text underline underline-offset-2 dark:text-brand"
-            >
-              {step.where.label} &rarr;
-            </a>
-            <button
-              type="button"
-              onClick={onSeeDetails}
-              className="font-medium text-zinc-700 underline underline-offset-2 dark:text-zinc-300"
-            >
-              See details
-            </button>
-            <button
-              type="button"
-              onClick={() => mark("not_applicable")}
-              className="text-zinc-600 underline underline-offset-2 dark:text-zinc-400"
-            >
-              Doesn&apos;t apply to me
-            </button>
+          <div className="mt-1">
+            <SourceLine step={step} />
           </div>
+          {isOverdue && (
+            <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">Already done this? Mark it done.</p>
+          )}
         </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <MarkDoneButton status={status} describedBy="next-up-title" onChange={mark} />
+        <OfficialLinkButton step={step} />
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-3">
+        <button
+          type="button"
+          onClick={onSeeDetails}
+          className="inline-flex min-h-10 items-center rounded-lg pr-1 text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-zinc-50"
+        >
+          See details
+        </button>
+        <NotApplicableButton status={status} describedBy="next-up-title" onChange={mark} />
       </div>
     </section>
   );
@@ -973,6 +1077,25 @@ function MailIcon() {
     </svg>
   );
 }
+
+function BellIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    </svg>
+  );
+}
+
+function PrinterIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z" />
+    </svg>
+  );
+}
+
+const TOOLBAR_BUTTON =
+  "inline-flex min-h-10 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-800 hover:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
 
 // One of the two equal-weight options in the reminders card.
 function CtaTile({
@@ -1094,9 +1217,9 @@ function RemindersCard({
   profileKey: string;
 }) {
   return (
-    <section aria-labelledby="reminders-heading" className="rounded-2xl bg-zinc-900 p-5 text-white shadow-lg sm:p-6">
+    <section aria-labelledby="reminders-heading" className="scroll-mt-6 rounded-2xl bg-zinc-900 p-5 text-white shadow-lg sm:p-6 print:hidden">
       <p className="text-xs font-semibold uppercase tracking-wide text-brand">Stay on track</p>
-      <h2 id="reminders-heading" className="mt-1 text-xl font-semibold">
+      <h2 id="reminders-heading" tabIndex={-1} className="mt-1 text-xl font-semibold focus:outline-none">
         Never miss a deadline
       </h2>
       <p className="mt-1 text-sm text-zinc-300">Pick one or both ways to get a nudge before each step is due.</p>
@@ -1272,7 +1395,29 @@ function Timeline({
     .filter(({ step, date }) => daysBetween(today, date) >= 0 && !isResolvedStatus(step.id))
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 
+  // One number per step, in date order across the whole guide -- dry-run
+  // participants asked for big step numbers so the order is obvious.
+  const orderedSteps = [...guide.steps].sort((a, b) => a.offset_days - b.offset_days);
+  const stepNumbers: Record<string, number> = Object.fromEntries(orderedSteps.map((s, i) => [s.id, i + 1]));
+
   const [openPhases, setOpenPhases] = useState<Set<string>>(() => new Set(currentKey ? [currentKey] : []));
+  const [openDetails, setOpenDetails] = useState<Set<string>>(() => new Set());
+
+  function toggleDetails(stepId: string) {
+    setOpenDetails((prev) => {
+      const next = new Set(prev);
+      if (next.has(stepId)) next.delete(stepId);
+      else next.add(stepId);
+      return next;
+    });
+  }
+
+  function jumpToReminders() {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const heading = document.getElementById("reminders-heading");
+    heading?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    heading?.focus({ preventScroll: true });
+  }
 
   function togglePhase(phaseKey: string) {
     setOpenPhases((prev) => {
@@ -1342,16 +1487,34 @@ function Timeline({
             onSelect={(phaseKey) => revealPhase(phaseKey, phaseAnchorId(phaseKey), phaseButtonId(phaseKey))}
           />
         )}
+        {/* The reminders card stays at the end of the page, but no dry-run
+            participant scrolled that far on their own -- this gets them
+            there from the top (docs/decisions.md item 26). */}
+        <div className="-mt-4 flex flex-wrap gap-2 print:hidden">
+          {!isWellPastWindow && (
+            <button type="button" onClick={jumpToReminders} className={TOOLBAR_BUTTON}>
+              <BellIcon />
+              Remind me
+            </button>
+          )}
+          <button type="button" onClick={() => window.print()} className={TOOLBAR_BUTTON}>
+            <PrinterIcon />
+            Save or print
+          </button>
+        </div>
         {nextUp ? (
           <NextUpCard
             key={nextUp.id}
             step={nextUp}
+            number={stepNumbers[nextUp.id]}
+            total={orderedSteps.length}
             arrivalDate={arrivalDate}
             isEstimated={isEstimated}
             profileKey={profileKey}
-            onSeeDetails={() =>
-              revealPhase(phaseForOffset(nextUp.offset_days).key, stepAnchorId(nextUp.id), stepAnchorId(nextUp.id))
-            }
+            onSeeDetails={() => {
+              setOpenDetails((prev) => (prev.has(nextUp.id) ? prev : new Set(prev).add(nextUp.id)));
+              revealPhase(phaseForOffset(nextUp.offset_days).key, stepAnchorId(nextUp.id), stepAnchorId(nextUp.id));
+            }}
           />
         ) : (
           allDone && (
@@ -1372,6 +1535,9 @@ function Timeline({
               isEstimated={isEstimated}
               feedbackContext={feedbackContext}
               profileKey={profileKey}
+              stepNumbers={stepNumbers}
+              openDetails={openDetails}
+              onToggleDetails={toggleDetails}
             />
           ))}
         </div>
@@ -1500,12 +1666,11 @@ function GuideView() {
             screen reader users still land on a real heading (WCAG 1.3.1 /
             2.4.6), without changing the visual design. */}
         <h1 className="sr-only">Your checklist</h1>
-        <Link
-          href="/"
-          className="w-fit text-xs font-medium text-zinc-500 underline underline-offset-2 dark:text-zinc-400"
-        >
-          &larr; Start over
-        </Link>
+        <SiteHeader>
+          <Link href="/" className="font-medium text-zinc-700 underline underline-offset-2 dark:text-zinc-300">
+            Start over
+          </Link>
+        </SiteHeader>
 
         {!isValid && (
           <p className="text-sm text-zinc-600 dark:text-zinc-400">

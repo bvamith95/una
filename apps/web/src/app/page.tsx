@@ -10,8 +10,11 @@ import {
   SOURCE_ORGANISATIONS,
 } from "@/lib/content";
 import { track } from "@/lib/analytics";
+import { useHasSavedProfile } from "@/lib/profile";
 
 export default function Landing() {
+  const hasSavedProfile = useHasSavedProfile();
+
   useEffect(() => {
     track("landing_view", { referrer: document.referrer || null });
   }, []);
@@ -28,14 +31,12 @@ export default function Landing() {
             priority
           />
           <h1 className="text-2xl font-semibold sm:text-3xl tracking-tight text-zinc-900 dark:text-zinc-50">
-            Your personalised guide to getting ready for UBC and settling into
-            Vancouver.
+            Your personalised checklist for moving to UBC as an international
+            student.
           </h1>
           <p className="text-base text-zinc-600 dark:text-zinc-400">
-            A source-cited checklist for the key steps before and after you
-            arrive — immigration, tuition and banking, health coverage, and
-            your first weeks in Vancouver. No more piecing it together across
-            four different websites.
+            Every key step before and after you arrive, each linked to its
+            official source.
           </p>
         </header>
 
@@ -43,6 +44,24 @@ export default function Landing() {
             so it sits straight under the headline: before this, phones had to
             scroll 280–670px to reach it (docs/decisions.md item 25). The
             checklist box and housing note below are reading, not doing. */}
+        {/* Returning visitors: no dry-run participant found their way back to
+            their guide unprompted (docs/decisions.md item 26). A bare /guide
+            restores the saved profile from this browser. */}
+        {hasSavedProfile && (
+          <Link
+            href="/guide"
+            className="flex items-center justify-between gap-3 rounded-xl border-2 border-brand px-5 py-4 text-base font-semibold text-zinc-900 transition hover:bg-brand/10 dark:text-zinc-50"
+          >
+            <span>
+              Welcome back
+              <span className="block text-sm font-normal text-zinc-600 dark:text-zinc-400">
+                Pick up your checklist where you left off.
+              </span>
+            </span>
+            <span className="shrink-0 text-brand-text dark:text-brand">Continue &rarr;</span>
+          </Link>
+        )}
+
         <section aria-label="Choose your program level" className="flex flex-col gap-3 pb-4">
           <h2 className="text-base font-medium text-zinc-800 dark:text-zinc-200">
             Which best describes you?
@@ -63,6 +82,10 @@ export default function Landing() {
               Undergraduate student
             </Link>
           </div>
+          {/* One participant thought he'd have to upload documents. */}
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            Two quick questions &middot; no account &middot; nothing to upload
+          </p>
         </section>
 
         <section

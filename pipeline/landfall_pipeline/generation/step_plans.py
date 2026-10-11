@@ -38,17 +38,26 @@ def build_step_plan(bucket: BucketSignature, level: ProgramLevel) -> list[StepPl
             "study permit"
         )
 
+    plan.append((
+        "study-permit-apply",
+        "after_your_offer",
+        -90,
+        f"Apply online for a Canadian study permit as an international {level} student. "
+        f"Note that {entry_doc_note}.",
+    ))
+
     # Every bucket and level: whether a program has a required co-op,
     # practicum or work placement isn't asked at intake (it would add a
     # question for everyone to serve a minority), so the step is phrased
     # conditionally and students without one mark it "doesn't apply".
-    # Dated just before the study permit application because UBC's advice
-    # is to settle the restricted-occupation medical exam question before
-    # applying, so the right conditions are printed on the permit.
+    # Same date as the study permit application but ordered after it: UBC
+    # advises settling the restricted-occupation medical exam before
+    # applying, but as the very first step of every guide it confused the
+    # many students it doesn't apply to (dry run, docs/decisions.md item 26).
     plan.append((
         "coop-work-eligibility",
         "after_your_offer",
-        -95,
+        -90,
         "If your UBC program includes a required co-op, practicum, internship or other "
         "student work placement: confirm you are eligible for a student work placement, "
         "whether you still need a work permit for it, and whether you should complete an "
@@ -56,14 +65,6 @@ def build_step_plan(bucket: BucketSignature, level: ProgramLevel) -> list[StepPl
         "work conditions are printed on it. Start the title with \"If your program has a "
         "required co-op or work placement\" so students without one can see at a glance "
         "that it doesn't apply to them",
-    ))
-
-    plan.append((
-        "study-permit-apply",
-        "after_your_offer",
-        -90,
-        f"Apply online for a Canadian study permit as an international {level} student. "
-        f"Note that {entry_doc_note}.",
     ))
 
     if bucket.biometrics == "required":
