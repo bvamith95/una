@@ -50,3 +50,9 @@ export const SOURCE_ORGANISATIONS = [
 // "last checked" never overstates freshness. Update when the pipeline
 // re-verifies the older sources.
 export const CONTENT_LAST_CHECKED = "2026-09-24";
+
+// Who built Una, on the landing page and under the checklist (pre-demo,
+// docs/decisions.md item 28). "Government of BC" is included because both
+// MSP steps cite it, so "every step" stays true.
+export const BUILT_BY =
+  "Built by Saath Group, a team of UBC MBA students. Every step links to the official IRCC, Government of Canada, Government of BC or UBC page it comes from, with the date we last checked it.";

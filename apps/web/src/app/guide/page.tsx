@@ -26,6 +26,7 @@ import { recordVisit } from "@/lib/visits";
 import { hasOptedIn, markOptedIn } from "@/lib/reminders";
 import { buildIcs, downloadIcs } from "@/lib/calendar";
 import { SiteHeader } from "@/components/SiteHeader";
+import { BUILT_BY } from "@/lib/content";
 
 // Beyond this many days after arrival, the guide is past its stated
 // coverage window (docs/prd.md: "roughly six weeks after arrival").
@@ -1682,7 +1683,9 @@ function GuideView() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-black">
-      <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-12 sm:px-8">
+      {/* Extra bottom padding so the floating rating star never covers the
+          footer when scrolled to the end. */}
+      <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 pt-12 pb-24 sm:px-8">
         {/* No visible page title elsewhere on this screen -- sr-only so
             screen reader users still land on a real heading (WCAG 1.3.1 /
             2.4.6), without changing the visual design. */}
@@ -1731,6 +1734,10 @@ function GuideView() {
             hasContentChanged={changeInfo?.key === requestKey && changeInfo.versionDelta > 0}
           />
         )}
+
+        <footer className="border-t border-zinc-200 pt-4 text-sm text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">
+          <p>{BUILT_BY}</p>
+        </footer>
       </main>
     </div>
   );

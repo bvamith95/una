@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  BUILT_BY,
   CONTENT_LAST_CHECKED,
   HOUSING_LINKS,
   SCOPE_ITEMS,
@@ -138,6 +139,7 @@ export default function Landing() {
         </section>
 
         <footer className="flex flex-col gap-2 border-t border-zinc-200 pt-4 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+          <p className="text-sm text-zinc-700 dark:text-zinc-300">{BUILT_BY}</p>
           <p>
             Sources: {SOURCE_ORGANISATIONS.join(", ")} — last checked{" "}
             {CONTENT_LAST_CHECKED}.
