@@ -1193,7 +1193,7 @@ function CalendarExport({
       title="Add to your calendar"
       description={
         count > 0
-          ? `${count} upcoming date${count === 1 ? "" : "s"}, each with a reminder a week and a day before. Works with Google, Apple and Outlook.`
+          ? `${count} upcoming date${count === 1 ? "" : "s"}, each with a reminder a week and a day before. In Google Calendar, your own notification settings apply instead.`
           : "Reminders a week and a day before each step, in the calendar you already use."
       }
     >
@@ -1244,7 +1244,9 @@ function RemindersCard({
       <h2 id="reminders-heading" tabIndex={-1} className="mt-1 text-xl font-semibold focus:outline-none">
         Never miss a deadline
       </h2>
-      <p className="mt-1 text-sm text-zinc-300">Pick one or both ways to get a nudge before each step is due.</p>
+      <p className="mt-1 text-sm text-zinc-300">
+        Add your deadlines to your calendar, with a reminder a week and a day before each one.
+      </p>
       <div className="mt-5 grid gap-3 md:grid-cols-2">
         <CalendarExport
           items={calendarItems}
@@ -1253,8 +1255,8 @@ function RemindersCard({
         />
         <CtaTile
           icon={<MailIcon />}
-          title="Get email reminders"
-          description="A heads-up in your inbox before each deadline. Just your email — no account needed."
+          title="Email reminders (coming soon)"
+          description="We're not sending emails yet. Leave your address and we'll use it for reminders a week and a day before each deadline once they launch."
         >
           <ReminderOptIn guide={guide} arrivalDate={arrivalDate} profileKey={profileKey} />
         </CtaTile>
@@ -1279,7 +1281,7 @@ function ReminderOptIn({ guide, arrivalDate, profileKey }: { guide: Guide; arriv
     return (
       <p className="text-sm font-medium text-white">
         <span aria-hidden className="text-brand">✓ </span>
-        You&apos;re signed up for email reminders before upcoming deadlines.
+        Saved. We&apos;ll email you before your deadlines once reminders launch.
       </p>
     );
   }
@@ -1335,7 +1337,7 @@ function ReminderOptIn({ guide, arrivalDate, profileKey }: { guide: Guide; arriv
           disabled={status === "submitting"}
           className={`w-full rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground hover:bg-brand-hover disabled:opacity-50 ${CTA_FOCUS}`}
         >
-          {status === "submitting" ? "Signing up…" : "Notify me"}
+          {status === "submitting" ? "Saving…" : "Save my email"}
         </button>
       </div>
       {status === "error" && (

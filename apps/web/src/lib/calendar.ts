@@ -80,8 +80,13 @@ export function buildIcs(events: CalendarEvent[], now: Date): string {
       `DESCRIPTION:${escapeText(event.description)}`
     );
     if (event.url) lines.push(`URL:${event.url}`);
-    // A week out (time to book or gather documents) and the day before.
-    for (const trigger of ["-P7D", "-P1D"]) {
+    // A week out (time to book or gather documents) and the day before, at
+    // 9 AM: an all-day event starts at midnight, so plain -P7D / -P1D fired
+    // at midnight. -P6DT15H = 9 AM seven days before, -PT15H = 9 AM the day
+    // before (Apple Calendar shows them as "1 week before" / "1 day before",
+    // 9 AM). Google Calendar ignores alerts in imported files and applies
+    // the user's own default notifications instead (docs/decisions.md 28).
+    for (const trigger of ["-P6DT15H", "-PT15H"]) {
       lines.push(
         "BEGIN:VALARM",
         "ACTION:DISPLAY",
