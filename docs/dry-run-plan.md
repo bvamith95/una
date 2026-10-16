@@ -115,7 +115,7 @@ Tick each box once it works on your device. Anything that fails goes in the find
 
 **Intake**
 
-- [ ] Tapping the country field opens all 21 countries in alphabetical order
+- [ ] Tapping the country field opens every country (241) in alphabetical order; one without entry rules in Una (e.g. Kenya) shows a note linking to IRCC and only the 6 steps that apply to everyone
 - [ ] Typing "in" shows India and Indonesia first
 - [ ] Tapping outside the list or pressing Escape closes it
 - [ ] Tapping "Build my checklist" with a field empty says what's missing
@@ -147,9 +147,9 @@ Tick each box once it works on your device. Anything that fails goes in the find
 **Reminders card (end of page)**
 
 - [ ] "Add to my calendar" downloads a file that opens in Google, Apple or Outlook Calendar
-- [ ] The calendar has only upcoming steps, each with reminders a week and a day before
+- [ ] The calendar has only upcoming steps, each with reminders at 9 AM a week and a day before (Apple, Outlook; Google Calendar uses your own notification settings)
 - [ ] Download again after changing a tick: the events update instead of duplicating
-- [ ] Email: an invalid address shows an error; a valid one shows "You're signed up"
+- [ ] Email (coming soon): an invalid address shows an error; a valid one shows "Saved. We'll email you before your deadlines once reminders launch."
 - [ ] Profile 7 (arrival yesterday): check how the card behaves when most dates are in the past
 
 **Rating, sharing, returning**
