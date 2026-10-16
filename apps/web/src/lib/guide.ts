@@ -3,7 +3,7 @@
 // implements the unmatched-signature nearest-match fallback decided in
 // docs/decisions.md item 14 / Linear SAA-22.
 
-import { BucketSignature, signatureString } from "./buckets";
+import { BucketSignature, DEFAULT_BUCKET, signatureString } from "./buckets";
 
 export type StepState = "verified" | "stale" | "no_source" | "not_specific";
 export type ProgramLevel = "graduate" | "undergraduate";
@@ -233,4 +233,33 @@ export async function loadGuideForSignature(
   const guide = await fetchGuide(nearest, level);
   if (!guide) return null;
   return { guide, isExactMatch: false };
+}
+
+// Steps whose content doesn't depend on citizenship: co-op eligibility,
+// checking the permit at the border, SIN, bank account, MSP and the MSP
+// follow-up. Study permit, biometrics, medical exam, tuition transfer and
+// port-of-entry documents all depend on entry rules or the money corridor,
+// so they're left out rather than guessed (docs/decisions.md item 28).
+export const UNIVERSAL_STEP_IDS = [
+  "coop-work-eligibility",
+  "check-permit-at-border",
+  "apply-for-sin",
+  "open-bank-account",
+  "apply-for-msp",
+  "check-msp-status",
+];
+
+export const UNMAPPED_SIGNATURE = "unmapped";
+
+/** For a country with no entry rules in Una: only the steps that apply to
+ * everyone, taken from the first reviewed guide. Gets its own signature so
+ * progress, calendar UIDs and analytics never mix with a real bucket. */
+export async function loadUnmappedGuide(level: ProgramLevel): Promise<Guide | null> {
+  const base = await fetchGuide(signatureString(DEFAULT_BUCKET), level);
+  if (!base) return null;
+  return {
+    ...base,
+    bucket_signature: UNMAPPED_SIGNATURE,
+    steps: base.steps.filter((s) => UNIVERSAL_STEP_IDS.includes(s.id)),
+  };
 }

@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CitizenshipEntry, searchCitizenships } from "@/lib/buckets";
+import { CountryOption, searchCitizenships } from "@/lib/buckets";
 import { SiteHeader } from "@/components/SiteHeader";
 import { track } from "@/lib/analytics";
 
@@ -26,15 +26,15 @@ function IntakeForm() {
   const level = searchParams.get("level") === "undergraduate" ? "undergraduate" : "graduate";
 
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<CitizenshipEntry | null>(null);
+  const [selected, setSelected] = useState<CountryOption | null>(null);
   const [arrivalDate, setArrivalDate] = useState("");
   const [isEstimate, setIsEstimate] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const [missing, setMissing] = useState<string[]>([]);
 
-  // Only ~20 supported countries, so the full alphabetical list shows as
-  // soon as the field is focused — people can see whether theirs is there
-  // without guessing what to type.
+  // Full alphabetical list on focus. Countries without entry rules in Una
+  // are listed too and get a flagged, everyone-only checklist
+  // (docs/decisions.md item 28) -- no more "pick the closest match".
   const results = useMemo(() => searchCitizenships(query), [query]);
 
   // Read via refs (not state) inside the unmount cleanup below, so the
@@ -133,7 +133,7 @@ function IntakeForm() {
                 <ul className="absolute z-10 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
                   {results.length === 0 && (
                     <li className="px-3 py-2 text-sm text-zinc-500 dark:text-zinc-400">
-                      No matches — we&apos;ll use general guidance instead.
+                      No country matches that name.
                     </li>
                   )}
                   {results.map((entry) => (
@@ -161,7 +161,7 @@ function IntakeForm() {
             </div>
             {!selected && query.trim().length === 0 && (
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Don&apos;t see your country? Pick the closest match — we&apos;ll flag anything that might not fully apply.
+                Every country is listed. If we haven&apos;t checked the entry rules for yours yet, we&apos;ll tell you.
               </p>
             )}
           </div>

@@ -4,7 +4,7 @@ import { FormEvent, ReactNode, Suspense, useEffect, useRef, useState } from "rea
 import { flushSync } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { resolveBucket, signatureString } from "@/lib/buckets";
+import { countryLabel, resolveBucket, signatureString } from "@/lib/buckets";
 import {
   Guide,
   PHASES,
@@ -18,6 +18,8 @@ import {
   loadGuideForSignature,
   phaseForOffset,
   resolveStepDate,
+  loadUnmappedGuide,
+  UNMAPPED_SIGNATURE,
 } from "@/lib/guide";
 import { StepStatus, useAllStepStatuses, useStepStatus } from "@/lib/progress";
 import { computeProfileHash, getSessionId, track } from "@/lib/analytics";
@@ -1078,6 +1080,12 @@ interface DatedStep {
   date: Date;
 }
 
+// IRCC's own checker (the old ircc.canada.ca/english/visit/visas.asp address
+// redirects here); page title "Check if you need a visa or eTA to travel to
+// Canada", verified 2026-10-16.
+const IRCC_VISA_CHECK_URL =
+  "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/check-visa-eta.html";
+
 // Brand-coloured focus ring: the browser default can disappear against the
 // reminders card's dark background.
 const CTA_FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -1351,6 +1359,7 @@ function Timeline({
   guide,
   arrivalDate,
   isExactMatch,
+  unmappedCountry,
   isEstimated,
   feedbackContext,
   hasContentChanged,
@@ -1358,6 +1367,7 @@ function Timeline({
   guide: Guide;
   arrivalDate: Date;
   isExactMatch: boolean;
+  unmappedCountry: string | null;
   isEstimated: boolean;
   feedbackContext: FeedbackContext;
   hasContentChanged: boolean;
@@ -1486,6 +1496,29 @@ function Timeline({
             We&apos;ve updated this checklist since your last visit — take a look at what&apos;s changed below.
           </div>
         )}
+        {unmappedCountry && (
+          <div
+            role="note"
+            className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
+          >
+            <p className="font-semibold">
+              We haven&apos;t checked the entry rules for {unmappedCountry} yet.
+            </p>
+            <p className="mt-1">
+              Confirm what you need on IRCC&apos;s{" "}
+              <a
+                href={IRCC_VISA_CHECK_URL}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => track("outbound_click", { step_id: "unmapped-visa-check", host: "www.canada.ca" })}
+                className="font-semibold underline underline-offset-2"
+              >
+                &lsquo;Check if you need a visa or eTA&rsquo; page
+              </a>
+              . Below are only the steps that apply to every international student.
+            </p>
+          </div>
+        )}
         {!isExactMatch && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
             Your exact situation isn&apos;t covered yet — showing the closest match we have.
@@ -1585,7 +1618,13 @@ function Timeline({
 function GuideView() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [result, setResult] = useState<{ key: string; guide: Guide; isExactMatch: boolean } | null>(null);
+  const [result, setResult] = useState<{
+    key: string;
+    guide: Guide;
+    isExactMatch: boolean;
+    // Set when the citizenship has no entry rules in Una (docs/decisions.md 28).
+    unmappedCountry: string | null;
+  } | null>(null);
   const [notFoundKey, setNotFoundKey] = useState<string | null>(null);
   const [feedbackMeta, setFeedbackMeta] = useState<{ key: string; profileHash: string | null; loadedAt: number } | null>(
     null
@@ -1637,13 +1676,19 @@ function GuideView() {
     let cancelled = false;
     const startedAt = performance.now();
     const bucket = resolveBucket(citizenshipCode);
-    loadGuideForSignature(bucket, level).then(async (loaded) => {
+    // No entry rules for this citizenship: show only the steps that apply to
+    // everyone, flagged, rather than another country's checklist.
+    const unmappedCountry = bucket ? null : (countryLabel(citizenshipCode) ?? citizenshipCode);
+    const loading = bucket
+      ? loadGuideForSignature(bucket, level)
+      : loadUnmappedGuide(level).then((guide) => (guide ? { guide, isExactMatch: true } : null));
+    loading.then(async (loaded) => {
       if (cancelled) return;
       if (!loaded) {
         setNotFoundKey(requestKey);
         return;
       }
-      setResult({ key: requestKey, ...loaded });
+      setResult({ key: requestKey, ...loaded, unmappedCountry });
       const loadedAt = Date.now(); // fine here — this runs in a .then() callback, not during render
       setFeedbackMeta({ key: requestKey, profileHash: null, loadedAt });
 
@@ -1664,7 +1709,7 @@ function GuideView() {
 
       const sessionId = getSessionId();
       const profileHash = sessionId
-        ? await computeProfileHash(`${signatureString(bucket)}|${level}`, sessionId)
+        ? await computeProfileHash(`${bucket ? signatureString(bucket) : UNMAPPED_SIGNATURE}|${level}`, sessionId)
         : null;
       if (cancelled) return;
       setFeedbackMeta({ key: requestKey, profileHash, loadedAt });
@@ -1721,6 +1766,7 @@ function GuideView() {
             guide={result.guide}
             arrivalDate={arrivalDate}
             isExactMatch={result.isExactMatch}
+            unmappedCountry={result.unmappedCountry}
             isEstimated={isEstimated}
             feedbackContext={{
               // feedbackMeta is set in the same batch as `result` (see the
