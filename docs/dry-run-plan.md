@@ -109,7 +109,7 @@ Tick each box once it works on your device. Anything that fails goes in the find
 **Landing**
 
 - [ ] On a phone, the headline and both buttons are visible without scrolling
-- [ ] The checklist box lists 8 items, and the housing note links to UBC Student Housing and the Facebook group
+- [ ] The checklist box lists 8 items, and the housing note links to three UBC Student Housing pages (residence, graduate housing, off campus)
 - [ ] Footer shows sources and "last checked 2026-09-24"
 - [ ] Graduate and Undergraduate each open the intake page with the right level
 
@@ -275,7 +275,7 @@ Add a row per finding while you test. Severity is Critical, Major, Minor or Idea
 | 6 | Dry run, Oct 2 | Run 1, Mr. T | | Guide | Didn't notice sources or "Last verified"; "How should I trust you?" Links looked unimportant. Fix: "Official source · checked" line and Official page button on every step | Major | Fixed |
 | 7 | Dry run, Oct 2 | All 5 | | Return visit | Nobody found their way back to their guide unprompted. Fix: "Welcome back — Continue" on the landing page | Major | Fixed |
 | 8 | Dry run, Oct 2 | All 5 | | Guide | Nobody found the checkbox to mark a step done unprompted. Fix: labelled Mark done button | Major | Fixed |
-| 9 | Dry run, Oct 2 | Mr. T | Phone, Chrome | Landing | UBC Student Housing link is broken (404 confirmed). Replacement UBC links proposed, awaiting product owner approval | Major | Fixing |
+| 9 | Dry run, Oct 2 | Mr. T | Phone, Chrome | Landing | UBC Student Housing link is broken (404 confirmed). Fix: replaced with three UBC Student Housing pages approved by the product owner (Oct 16) | Major | Fixed |
 | 10 | Dry run, Oct 2 | Mr. T | Phone, Chrome | Intake | Already-arrived students couldn't enter a past arrival date. Fix: up to 30 days back allowed | Major | Fixed |
 | 11 | Dry run, Oct 2 | Mr. L | Phone, Chrome | Intake | Couldn't find the submit button (looked disabled). Fix: always enabled, says what's missing | Minor | Fixed |
 | 12 | Dry run, Oct 2 | Run 1 | | Guide | Co-op step was step 1 and confusing: "How should I know if this applies to me?" Fix: moved after the study permit step | Major | Fixed |

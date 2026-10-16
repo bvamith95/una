@@ -26,7 +26,7 @@ These were flagged as open decisions or gaps; all four are now resolved with the
 
 6. **`profile_hash` may be quasi-identifying.** **Resolved:** `profile_hash` is salted per anonymous `session_id`, so it can't be matched across sessions or against the plain profile parameters in a shared URL.
 
-7. **Housing pointer is the one unmanaged content surface.** **Resolved:** the two links are the UBC housing website and the UBC Facebook roommates group, with no affiliation claimed. The product owner verifies and updates them directly. A full housing feature is acknowledged as likely future work given the demand the survey surfaced, but stays out of scope for this build.
+7. **Housing pointer is the one unmanaged content surface.** **Resolved:** the two links are the UBC housing website and the UBC Facebook roommates group (since replaced by three UBC Student Housing pages, `decisions.md` item 27), with no affiliation claimed. The product owner verifies and updates them directly. A full housing feature is acknowledged as likely future work given the demand the survey surfaced, but stays out of scope for this build.
 
 8. **Reminder email is both a cuttable feature and a metric dependency.** Product owner now owns securing the sending domain and unsubscribe mechanism (see `docs/decisions.md`). If the feature is still cut by week 3, the week 4 metrics report should say so explicitly rather than silently showing a zero row for `reminder_opt_in` — this remains good practice regardless of outcome.
 

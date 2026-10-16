@@ -17,11 +17,23 @@ export const SCOPE_ITEMS = [
   "Social Insurance Number (SIN)",
 ] as const;
 
+// Owner-maintained, outside the citation pipeline (docs/decisions.md items
+// 7 and 27). Replaced 2026-10-16 after the dry run found the old UBC link
+// returning 404; all three are UBC Student Housing's own pages, approved by
+// the product owner. The Facebook roommates group was dropped: UBC's own
+// off-campus page warns about rental scams on non-UBC platforms.
 export const HOUSING_LINKS = [
-  { label: "UBC Student Housing", url: "https://you.ubc.ca/student-housing/" },
   {
-    label: "UBC Facebook roommates group",
-    url: "https://www.facebook.com/groups/ubcroommates/",
+    label: "Applying for UBC residence",
+    url: "https://vancouver.housing.ubc.ca/getting-started/prospective/",
+  },
+  {
+    label: "UBC housing for graduate students",
+    url: "https://vancouver.housing.ubc.ca/getting-started/graduate-students/",
+  },
+  {
+    label: "Finding a place off campus",
+    url: "https://vancouver.housing.ubc.ca/other-housing/off-campus-housing/",
   },
 ] as const;
 

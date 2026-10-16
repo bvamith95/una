@@ -115,12 +115,11 @@ export default function Landing() {
           className="rounded-xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30"
         >
           <h2 className="text-sm font-medium text-amber-900 dark:text-amber-200">
-            We don&apos;t cover housing
+            Looking for housing?
           </h2>
           <p className="mt-1 text-sm text-amber-900/80 dark:text-amber-200/80">
-            We know it&apos;s one of the hardest parts of the move, but we
-            don&apos;t have verified sources for it yet. Two starting points
-            we have no affiliation with:
+            Una doesn&apos;t cover housing yet. It&apos;s one of the hardest
+            parts of the move, so start with UBC&apos;s own housing pages:
           </p>
           <ul className="mt-3 flex flex-col gap-1">
             {HOUSING_LINKS.map((link) => (

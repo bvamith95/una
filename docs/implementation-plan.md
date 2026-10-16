@@ -70,7 +70,7 @@ Both resolved 2026-09-24 (see `docs/decisions.md`):
 - [ ] Crawl-failure alert wired: 3 consecutive failures on a source notifies the product owner alongside the review queue
 
 ### Client
-- [ ] Landing screen: consolidation headline, scope card (specific steps, not categories), housing pointer (UBC housing site + UBC Facebook roommates group, no-affiliation line), source strip with real last-checked date, program-level tap as two large targets
+- [ ] Landing screen: consolidation headline, scope card (specific steps, not categories), housing pointer (UBC housing site + UBC Facebook roommates group — since replaced by three UBC Student Housing pages, decisions.md item 27 — no-affiliation line), source strip with real last-checked date, program-level tap as two large targets
 - [ ] Intake screen: citizenship searchable combobox (alternate-name matching), arrival-date picker with "I have not booked a flight yet" substitution + estimate flagging, privacy line, no free-text date field
 - [ ] Resolving screen: phase skeleton paints immediately, status line names the actual country
 - [ ] Timeline screen: profile chip with edit, pinned next-up card, progress count, phase accordions (current open, others collapsed), post-arrival variant (collapsed review strip + opens on current week)
