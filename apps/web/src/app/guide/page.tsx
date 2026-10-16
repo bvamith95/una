@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, ReactNode, Suspense, useEffect, useState } from "react";
+import { FormEvent, ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -625,9 +625,28 @@ type RatingPhase = "rate" | "reasons" | "share" | "done";
 function FloatingRatingButton({ allDone, feedbackContext }: { allDone: boolean; feedbackContext: FeedbackContext }) {
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<RatingPhase>("rate");
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Escape or a tap anywhere outside closes the pop-up without rating
+  // (pre-demo fix, docs/decisions.md item 28). Listeners only while open.
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    function onPointerDown(e: PointerEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
 
   return (
-    <div className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-2 print:hidden">
+    <div ref={containerRef} className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-2 print:hidden">
       {open && (
         <div
           role="dialog"
@@ -640,11 +659,13 @@ function FloatingRatingButton({ allDone, feedbackContext }: { allDone: boolean; 
                 ? "You've been through your whole checklist. Nice work."
                 : "How's this checklist working for you so far?"}
             </p>
+            {/* 44x44 tap area: the bare glyph was 11x18px, easy to miss
+                with a finger, so the pop-up seemed not to close. */}
             <button
               type="button"
               aria-label="Close"
               onClick={() => setOpen(false)}
-              className="shrink-0 text-lg leading-none text-zinc-600 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+              className="-mt-3 -mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl leading-none text-zinc-600 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
             >
               &times;
             </button>
