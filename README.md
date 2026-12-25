@@ -4,7 +4,7 @@ A personalised moving checklist for UBC international students. It tells an admi
 
 Built for the ProductBC Build-a-thon (Sep 20 – Oct 16, 2026), where it placed 3rd of 9 teams.
 
-**Live:** https://buildathon-testing.vercel.app
+**Live:** https://una-student.vercel.app
 
 ## Who did what
 
